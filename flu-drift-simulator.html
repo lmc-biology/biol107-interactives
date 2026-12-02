@@ -46,6 +46,7 @@
 <div class="note">
   <p><strong>What the letters mean.</strong> Each strain's surface protein (hemagglutinin, the "H" in H1N1) is shown as 8 letters. <strong>The letters are not a DNA or RNA sequence.</strong> Each letter stands for the shape of one spot on the protein that antibodies grab onto. That shape is a trait (phenotype). It is the end result of a long gene (RNA, in flu) that is hundreds of bases long. One copying mistake in that gene can change the shape of one spot, which changes one letter here.</p>
   <p>People who were infected in past seasons, or vaccinated, have antibodies that fit certain shapes. A strain with more changed letters slips past more of those antibodies.</p>
+  <p><strong>Your county and the world.</strong> Flu strains spread around the globe, so how the virus changes is driven by immunity in billions of people, not by one county. Your vaccine choices change how many people in Berrien County get sick. They do not change which strains evolve. That is why Round 2 faces the same virus as Round 1.</p>
   <p>This is a simplified model for learning, not a forecast. Your run is different from everyone else's.</p>
 </div>
 
@@ -88,7 +89,7 @@
 
 <section id="mid" hidden aria-labelledby="mid-h">
   <h2 id="mid-h">Round 1 finished</h2>
-  <p>Round 2 starts from the <strong>same virus</strong> as Round 1. This time at least 70% of the county gets vaccinated each season. Choose your vaccines again and compare the two rounds.</p>
+  <p>Round 2 faces the <strong>same virus, season by season,</strong> as Round 1. This time at least 70% of the county gets vaccinated each season. Choose your vaccines again and compare the two rounds.</p>
   <button id="start2" type="button">Start Round 2</button>
 </section>
 
@@ -195,7 +196,7 @@
   };
   Sim.prototype.play = function (picks, covStep) {
     var vax = picks.map(function (i) { return this.cands[i]; }, this), cov = covStep / 10, self = this;
-    for (var g = 0; g < 6; g++) this.gen(vax, cov);
+    for (var g = 0; g < 6; g++) this.gen(null, 0);   // flu evolves worldwide; one county's vaccines don't steer it
     var main = this.top(1)[0], tot = 0, sv = 0, s0 = 0;
     Object.keys(this.pop).forEach(function (s) { var n = self.pop[s]; tot += n; sv += n * self.susc(s, vax, cov); s0 += n * self.susc(s, null, 0); });
     var cases = Math.round(POP * 0.25 * sv / tot), base = Math.round(POP * 0.25 * s0 / tot);
