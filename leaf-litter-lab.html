@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Leaf-Litter Lab</title>
+<style>
+:root{--g:#3A7D53;--g2:#2c6342;--gl:#D5E8D0;--gx:#eef5ec;--bg:#f6f7f4;--ink:#1f2a22;--mut:#56615a;--line:#d5dbd4;--warn:#9a3b12;--warnbg:#fbeee6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{background:var(--g);color:#fff;padding:10px 16px}
+header.top .in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.top b{font-size:17px}
+header.top span{opacity:.85;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0 2px;color:var(--g2)}
+h2{font-size:19px;margin:0 0 8px;color:var(--g2)}
+h3{font-size:15px;margin:12px 0 6px}
+p{margin:0 0 8px}
+.sub{color:var(--mut);margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.note{background:var(--gx);border:1px solid var(--gl);border-radius:8px;padding:10px 12px;font-size:14px}
+.warnbox{background:var(--warnbg);border:1px solid #efc9b4;border-radius:8px;padding:10px 12px;font-size:14px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--g);background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:var(--g2)}
+.btn.sec{background:#fff;color:var(--g2)}
+.btn.sec:hover{background:var(--gx)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{border-color:var(--warn);color:var(--warn);background:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1b5fbf;outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media(max-width:880px){.grid2{grid-template-columns:1fr}}
+table.data{border-collapse:collapse;width:100%;font-size:14px}
+table.data th,table.data td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+table.data th{background:var(--gl)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.stat b{font-size:20px;display:block;color:var(--g2)}
+.timer{font-variant-numeric:tabular-nums}
+.timer.low b{color:var(--warn)}
+#trayWrap{position:relative}
+#tray{width:100%;height:auto;display:block;border-radius:10px;cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#e9e4d8}
+.ping{fill:none;stroke:#1b5fbf;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ping .45s ease-out forwards}
+@keyframes ping{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.lifted{transition:transform .35s ease,opacity .35s ease}
+.secgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cards.big{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{position:relative;border:2px solid var(--line);background:#fff;border-radius:8px;padding:3px;cursor:pointer;font:inherit;text-align:left}
+.card svg{width:100%;height:auto;display:block;border-radius:5px}
+.card.sel{border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
+.card .num{position:absolute;left:6px;top:4px;font-size:12px;font-weight:700;color:var(--mut)}
+.card .badge{position:absolute;right:5px;top:4px;background:var(--g);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.un .badge{background:#b9c0ba}
+.morph{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;background:#fcfdfb}
+.morph input[type=text]{font:inherit;font-weight:700;width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.morph textarea{font:inherit;font-size:13px;width:100%;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.morph select{font:inherit;font-size:13px;width:100%;padding:3px;border:1px solid var(--line);border-radius:6px}
+.thumbs{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
+.thumbs svg{width:44px;height:33px;border:1px solid var(--line);border-radius:4px;background:#fbfaf6}
+.sticky{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+label.lbl{font-size:12px;color:var(--mut);display:block;margin-top:4px}
+.code{font:600 18px/1.3 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:2px dashed var(--g);border-radius:8px;padding:10px 12px;word-break:break-all;user-select:all}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--gl);color:var(--g2);font-weight:600}
+.tag.w{background:#f6dccd;color:#7d2f0d}
+.flag{border-left:4px solid var(--g);padding:4px 10px;margin:6px 0;background:var(--gx);font-size:14px}
+.flag.l{border-color:#b5651d;background:#fbf1e6}
+.flag.m{border-color:#888;background:#f3f3f3}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;font-size:12px}
+.gal svg{width:100%;height:auto}
+footer{max-width:1180px;margin:10px auto 30px;padding:0 16px;color:var(--mut);font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.linkbtn{background:none;border:none;color:var(--g2);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.print-only{display:none}
+@media print{
+  header.top,footer,.noprint{display:none!important}
+  .print-only{display:block}
+  body{background:#fff}
+  .panel{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>Virtual Leaf-Litter Lab</b><span id="hdrInfo">Exploring Local Biodiversity: What Lives Right Under Our Feet?</span></div></header>
+<main id="app"></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<footer class="noprint">
+  <span>Simulated samples modeled on typical southwest Michigan leaf-litter and lawn communities. Warming data modeled on Figueroa et al. (2021) <i>PLOS ONE</i> 16(11): e0259045.</span>
+  <span><span id="instrWrap" hidden><button class="linkbtn" id="instrBtn">Instructor tools</button> · </span><button class="linkbtn" id="resetBtn">Start over</button></span>
+</footer>
+<script>
+/* =====================================================================
+   SETTINGS FOR INSTRUCTORS — edit these values in any text editor
+   ===================================================================== */
+const CONFIG = {
+  searchMinutes: 8,          // search time per tray (keep equal for everyone)
+  quizName: 'Virtual Leaf-Litter Lab: Stage 1 (Your Data)',
+};
+/* ===================================================================== */
+
+const PXMM = 8, TW = 1000, TH = 640, KITS = 12, STORE = 'leafLitterLab.v2';
+
+/* ---------- seeded random ---------- */
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0;}
+function rngFor(s){let a=hashStr(s);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function poisson(l,r){if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- svg helpers (organisms drawn in a 100-unit frame, head toward +x) ---------- */
+const f1=n=>+(+n).toFixed(1);
+const E=(cx,cy,rx,ry,f,x='')=>`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${f}" ${x}/>`;
+const C=(cx,cy,r,f,x='')=>`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${f}" ${x}/>`;
+const PL=(pts,st,w,x='')=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const V=(x,i)=>typeof x==='function'?x(i):x;
+function shade(hex,a){const n=parseInt(hex.slice(1),16);const f=c=>Math.round(a>=0?c+(255-c)*a:c*(1+a));return '#'+[n>>16,n>>8&255,n&255].map(c=>Math.max(0,Math.min(255,f(c))).toString(16).padStart(2,'0')).join('');}
+function legs6(xf,xm,xh,y0,L,c,w){let s='';for(const d of[1,-1]){
+  s+=PL([[xf,d*y0],[xf+.3*L,d*(y0+.42*L)],[xf+.75*L,d*(y0+.55*L)]],c,w);
+  s+=PL([[xm,d*y0],[xm+.05*L,d*(y0+.55*L)],[xm-.25*L,d*(y0+.95*L)]],c,w);
+  s+=PL([[xh,d*y0],[xh-.3*L,d*(y0+.5*L)],[xh-.9*L,d*(y0+.72*L)]],c,w);}return s;}
+function legs8(x0,x1,y0,L,c,w,band){let s='';const A=[38,72,108,142];for(const d of[1,-1])for(let i=0;i<4;i++){
+  const bx=x0+(x1-x0)*i/3,t=A[i]*Math.PI/180,t2=(A[i]+(A[i]<90?-28:28))*Math.PI/180;
+  const k=[bx+.45*L*Math.cos(t),y0+.45*L*Math.sin(t)],f=[k[0]+.6*L*Math.cos(t2),k[1]+.6*L*Math.sin(t2)];
+  const pts=[[bx,d*y0],[k[0],d*k[1]],[f[0],d*f[1]]];s+=PL(pts,c,w);if(band)s+=PL(pts,band,w*.8,'stroke-dasharray="3 4"');}return s;}
+function ant2(x,y0,A,c,w,elbow){let s='';for(const d of[1,-1]){const p=elbow?[[x,d*y0],[x+.35*A,d*(y0+.38*A)],[x+.95*A,d*(y0+.3*A)]]:[[x,d*y0],[x+.5*A,d*(y0+.25*A)],[x+.95*A,d*(y0+.5*A)]];s+=PL(p,c,w);}return s;}
+function linePts(n,len,amp,waves,ph){return Array.from({length:n},(_,i)=>{const t=i/(n-1);return[len/2-t*len,amp*Math.sin(t*waves*2*Math.PI+ph)];});}
+function arcPts(n,R,a0,a1){return Array.from({length:n},(_,i)=>{const a=a0+(a1-a0)*i/(n-1);return[R*Math.cos(a),R*Math.sin(a)];});}
+function spiralPts(n,r0,r1,turns){return Array.from({length:n},(_,i)=>{const t=i/(n-1),a=turns*2*Math.PI*t,r=r0+(r1-r0)*t;return[r*Math.cos(a),r*Math.sin(a)];});}
+function seg(pts){return pts.map((p,i)=>{const q=pts[Math.max(0,i-1)],r=pts[Math.min(pts.length-1,i+1)];return{x:p[0],y:p[1],a:Math.atan2(q[1]-r[1],q[0]-r[0])};});}
+function body(S,o){let L='',B='';const n=S.length;
+  for(let i=n-1;i>=0;i--){const p=S[i],j=i<n-1?i+1:i-1,sp=Math.hypot(p.x-S[j].x,p.y-S[j].y),rr=V(o.r,i),deg=p.a*180/Math.PI;
+    const nl=o.legs?V(o.legs,i):0;
+    if(nl){const ca=Math.cos(p.a),sa=Math.sin(p.a),ll=V(o.legL,i),lc=V(o.legC,i),lw=V(o.legW||1,i),lb=o.legBack??.3;
+      for(let k=0;k<nl;k++){const off=nl>1?(k-.5)*sp*.5:0,bx=p.x+ca*off,by=p.y+sa*off;
+        for(const d of[1,-1]){const nx=-sa*d,ny=ca*d,sx=bx+nx*rr*.7,sy=by+ny*rr*.7;L+=PL([[sx,sy],[sx+nx*ll-ca*ll*lb,sy+ny*ll-sa*ll*lb]],lc,lw);}}}
+    B+=E(p.x,p.y,Math.max(sp*.72,.8),rr,V(o.fill,i),`stroke="${o.stroke}" stroke-width="${o.sw??.6}" transform="rotate(${f1(deg)} ${f1(p.x)} ${f1(p.y)})"`);}
+  return L+B;}
+function headG(h,inner){return `<g transform="translate(${f1(h.x)} ${f1(h.y)}) rotate(${f1(h.a*180/Math.PI)})">${inner}</g>`;}
+
+/* ---------- body plans ---------- */
+function beetle(ind,o){const c=shade(o.c,ind.cj);let s=legs6(26,18,8,o.w*.55,o.legL,o.lc,2.2)+ant2(50,4,o.ant,o.lc,1.5);
+  s+=E(-14,0,36,o.w,c);if(o.striae)for(const k of[-.66,-.33,.33,.66])s+=PL([[18,k*o.w],[-44,k*o.w*.6]],shade(c,.2),.7);
+  s+=PL([[21,0],[-49,0]],shade(c,.28),.9);
+  s+=o.pron==='square'?`<rect x="15" y="${f1(-o.w*.82)}" width="26" height="${f1(o.w*1.64)}" rx="4" fill="${c}" stroke="${shade(c,.22)}" stroke-width=".7"/>`:E(28,0,13,o.w*.74,c,`stroke="${shade(c,.22)}" stroke-width=".7"`);
+  s+=E(46,0,8,o.w*.46,c)+P('M51,-3 Q58,-5 57,0 M51,3 Q58,5 57,0','none',`stroke="${shade(c,.25)}" stroke-width="1.2"`);
+  s+=E(-8,-o.w*.5,20,3.2,o.shine,'opacity=".5"');return s;}
+function antDraw(ind,o){const c=shade(o.c,ind.cj);let s=legs6(18,13,8,4,o.legL,shade(c,-.1),1.4)+ant2(45,4,o.ant,shade(c,-.1),1.3,true);
+  s+=E(-26,0,20,14,c)+C(-4,0,3.8,c)+C(2,0,3.2,c)+E(15,0,12,6,c)+E(36,0,10,o.hw,c)+E(-30,-6,9,3,'#fff','opacity=".2"');
+  if(o.grooves)for(let k=-1;k<=1;k++)s+=PL([[30,k*3],[44,k*2.5]],shade(c,.3),.6);return s;}
+
+const DRAW={
+  springE(ind){const c=shade('#6d7176',ind.cj);let s=PL([[-44,2],[-20,7]],'#b9bcbf',1.3)+PL([[-44,-2],[-20,-7]],'#b9bcbf',1.3);
+    s+=legs6(30,20,10,6,16,shade(c,.3),1.4)+ant2(44,3,46,shade(c,-.2),1.4);
+    const S=seg(linePts(8,86,1.5,.5,ind.ph));s+=body(S,{r:i=>i===0?8:(i>5?8.5-(i-5)*1.4:9.5),fill:c,stroke:shade(c,-.35)});
+    for(let i=1;i<7;i++)s+=C(S[i].x,(i%2?3:-3)+S[i].y,2.3,shade(c,-.5));return s;},
+  springG(ind){const c=shade('#5f4b72',ind.cj);return legs6(20,8,-4,24,16,shade(c,.3),1.5)+ant2(44,4,54,shade(c,-.2),1.5,true)
+    +C(-8,0,36,c,`stroke="${shade(c,-.3)}" stroke-width="1"`)+E(36,0,14,13,shade(c,-.1))
+    +C(-18,-12,3,shade(c,.45))+C(-4,10,2.5,shade(c,.45))+C(4,-18,2,shade(c,.45))+C(-24,10,2,shade(c,.45))+E(-14,-18,12,5,'#fff','opacity=".2"');},
+  orib(ind){const c=shade('#3a2416',ind.cj);return legs8(30,6,18,26,shade(c,.45),2.2)+E(0,0,44,36,c)+E(36,0,15,14,shade(c,.12))+E(-8,-14,18,7,'#c9a585','opacity=".45"');},
+  redmite(ind){const c=shade('#c3251c',ind.cj);let s=legs8(30,0,16,40,shade(c,.05),3)+E(-4,0,44,32,c)+E(41,0,9,7,shade(c,-.25));
+    const r=rngFor('rm'+ind.ph);for(let i=0;i<22;i++){const a=r()*6.28,d=Math.sqrt(r());s+=C(-4+Math.cos(a)*d*38,Math.sin(a)*d*27,1.6,shade(c,.3));}return s;},
+  pseudo(ind){const c=shade('#7b4a26',ind.cj);let s=legs8(16,-6,10,26,shade(c,.35),1.6);
+    for(const d of[1,-1])s+=PL([[22,d*9],[34,d*26],[52,d*24]],c,4)+E(64,d*22,12,6.5,shade(c,-.1),`transform="rotate(${-d*10} 64 ${d*22})"`)+PL([[70,d*20],[81,d*16]],shade(c,-.3),1.4)+PL([[70,d*25],[81,d*21]],shade(c,-.3),1.4);
+    s+=E(-18,0,30,17,c,`stroke="${shade(c,-.35)}" stroke-width=".8"`);for(let x=-40;x<6;x+=7){const h=17*Math.sqrt(Math.max(0,1-((x+18)/30)**2))*.95;s+=PL([[x,-h],[x,h]],shade(c,-.3),.7);}
+    s+=E(14,0,14,15,shade(c,-.08));return s;},
+  pill(ind){const c=shade('#5d6166',ind.cj);
+    if(ind.v==='rolled'){let s=C(0,0,34,c,`stroke="${shade(c,-.35)}" stroke-width="1"`);for(let i=-3;i<=3;i++){const x=i*9,h=Math.sqrt(34*34-x*x)*.96;s+=P(`M${x},${f1(-h)} Q${x+7},0 ${x},${f1(h)}`,'none',`stroke="${shade(c,-.35)}" stroke-width=".9"`);}return s+E(-8,-15,14,7,'#fff','opacity=".18"');}
+    let s='';for(let i=0;i<7;i++){const x=30-i*9;s+=PL([[x,24],[x-4,34]],'#b8b2a8',1.6)+PL([[x,-24],[x-4,-34]],'#b8b2a8',1.6);}
+    s+=ant2(48,6,14,shade(c,-.2),1.6)+E(0,0,50,30,c,`stroke="${shade(c,-.35)}" stroke-width="1"`);
+    for(const x of[28,18,8,-2,-12,-22,-31,-38,-44]){const h=30*Math.sqrt(1-(x/50)**2)*.96;s+=P(`M${x},${f1(-h)} Q${x-5},0 ${x},${f1(h)}`,'none',`stroke="${shade(c,-.35)}" stroke-width=".9"`);}
+    s+=E(44,0,8,15,shade(c,-.1));for(let i=0;i<6;i++)s+=C(26-i*10,-22,2,shade(c,.35))+C(26-i*10,22,2,shade(c,.35));
+    return s+E(0,-12,30,7,'#fff','opacity=".14"');},
+  sow(ind){const c=shade('#6c6257',ind.cj);let s='';for(let i=0;i<7;i++){const x=30-i*9;s+=PL([[x,20],[x-4,30]],'#b8ad9e',1.6)+PL([[x,-20],[x-4,-30]],'#b8ad9e',1.6);}
+    s+=ant2(46,6,32,shade(c,-.2),1.8)+PL([[-44,5],[-62,10]],shade(c,-.15),2.6)+PL([[-44,-5],[-62,-10]],shade(c,-.15),2.6);
+    s+=E(-42,0,10,13,c,`stroke="${shade(c,-.35)}" stroke-width=".8"`)+E(4,0,46,26,c,`stroke="${shade(c,-.35)}" stroke-width="1"`);
+    for(const x of[32,22,12,2,-8,-18,-28]){const h=26*Math.sqrt(Math.max(0,1-((x-4)/46)**2))*.96;s+=PL([[x,-h],[x-3,0],[x,h]],shade(c,-.35),.9);}
+    const r=rngFor('sw'+ind.ph);for(let i=0;i<30;i++)s+=C(-30+r()*60,(r()-.5)*36,1.1,shade(c,.3));
+    return s+E(46,0,7,13,shade(c,-.1));},
+  milliF(ind){const c=shade('#6b4728',ind.cj);const S=seg(linePts(20,92,3,.6,ind.ph));
+    let s=body(S,{r:i=>i===0?5.5:9.5,fill:shade(c,.4),stroke:shade(c,-.15),legs:i=>i>3&&i<19?2:(i>0&&i<=3?1:0),legL:5,legC:'#d6c2a3',legW:1});
+    s+=body(S,{r:i=>i===0?5.5:6.2,fill:c,stroke:shade(c,-.4)});return s+headG(S[0],ant2(4,2,14,shade(c,-.3),1.2));},
+  milliC(ind){const c=shade('#2f2622',ind.cj),cur=ind.v==='curled';const S=seg(cur?spiralPts(40,6,22,1.35):linePts(40,96,5,.8,ind.ph));
+    let s=body(S,{r:i=>i===0?4.6:(i>36?4.2-(i-36)*.8:4.2),fill:c,stroke:shade(c,-.5),sw:.5,legs:i=>!cur&&i>2&&i<37?2:0,legL:3.5,legC:'#bfae95',legW:.8});
+    if(!cur)s+=PL(S.map(p=>[p.x,p.y-1.6]),'#8c7a6a',.8,'opacity=".7"');return s+headG(S[0],ant2(3,2,8,'#5a4a40',1));},
+  centi(ind){const c=shade('#a2602d',ind.cj);const S=seg(linePts(16,84,5,.7,ind.ph).map(p=>[p[0]-4,p[1]]));
+    let s=body(S,{r:i=>i===0?6.2:5.5,fill:c,stroke:shade(c,-.35),legs:i=>i>0?1:0,legL:i=>i===15?17:11,legC:shade(c,.3),legW:1.3,legBack:.5});
+    return s+headG(S[0],ant2(4,3,30,shade(c,-.2),1.2));},
+  worm(ind){const ad=ind.st==='adult',c=shade('#c48b84',ind.cj),cl=shade('#cf6f5c',ind.cj);const S=seg(linePts(46,100,7,1.1,ind.ph));
+    return body(S,{r:i=>{let r=3.6;if(i<4)r=2.2+i*.4;if(i>41)r=3.6-(i-41)*.5;if(ad&&i>=9&&i<=14)r=4.5;return r;},fill:i=>ad&&i>=9&&i<=14?cl:c,stroke:shade(c,-.25),sw:.4});},
+  maggot(ind){const c=shade('#ece5d3',ind.cj);const S=seg(linePts(15,92,1.5,.4,ind.ph));
+    let s=body(S,{r:i=>Math.min(3+i*1.2,14)*(i===14?.85:1),fill:c,stroke:'#c9bea5'});return s+headG(S[0],C(2,-1.2,1.1,'#222')+C(2,1.2,1.1,'#222'));},
+  grub(ind){const c=shade('#efe5cd',ind.cj);const S=seg(arcPts(18,24,-1.3,3.4));
+    let s=body(S,{r:i=>i===0?9:12,fill:i=>i>=14?'#8e8a85':c,stroke:'#c7b996',legs:i=>i>=2&&i<=4?1:0,legL:11,legC:'#9a6a35',legW:1.8,legBack:-.2});
+    return s+headG(S[0],E(3,0,9,10,'#9a6430',`stroke="#6d4520" stroke-width=".8"`)+P('M10,-4 L14,-1 M10,4 L14,1','none','stroke="#3a2410" stroke-width="1.5"'));},
+  wire(ind){const c=shade('#b8772e',ind.cj);const S=seg(linePts(13,96,2.5,.5,ind.ph));
+    let s=body(S,{r:i=>i===0?4:(i===12?3:4.8),fill:c,stroke:shade(c,-.3),legs:i=>i>=1&&i<=3?1:0,legL:4,legC:shade(c,-.25),legW:1});
+    return s+PL(S.map(p=>[p.x,p.y-2]),'#f1cc8a',1,'opacity=".75"')+headG(S[0],E(2,0,4,3.6,shade(c,-.35)));},
+  web(ind){const c=shade('#958c79',ind.cj);const S=seg(linePts(12,94,4,.6,ind.ph));
+    let s=body(S,{r:i=>i===0?6:7,fill:c,stroke:shade(c,-.3),legs:i=>(i>=1&&i<=3)||(i>=6&&i<=9)||i===11?1:0,legL:i=>i<=3?4:3,legC:i=>i<=3?'#3a2a20':shade(c,.2),legW:i=>i<=3?1.2:2.6});
+    S.forEach((p,i)=>{if(i>0){const nx=-Math.sin(p.a),ny=Math.cos(p.a);s+=C(p.x+nx*3.2,p.y+ny*3.2,1.6,'#3b3328')+C(p.x-nx*3.2,p.y-ny*3.2,1.6,'#3b3328');}});
+    return s+headG(S[0],E(1,0,6,6,'#4a3424'));},
+  carabL(ind){const c=shade('#3d322b',ind.cj);const S=seg(linePts(11,82,3,.5,ind.ph).map(p=>[p[0]-6,p[1]]));const t=S[S.length-1];
+    let s=PL([[t.x,t.y+1],[t.x-14,t.y+8]],c,1.5)+PL([[t.x,t.y-1],[t.x-14,t.y-8]],c,1.5);
+    s+=body(S,{r:i=>i===0?6.5:(i<4?7:7-(i-3)*.5),fill:c,stroke:'#7a6a5c',legs:i=>i>=1&&i<=3?1:0,legL:14,legC:'#6f5a48',legW:1.5,legBack:.2});
+    return s+headG(S[0],P('M5,-3 Q15,-9 18,-1 M5,3 Q15,9 18,1','none',`stroke="${c}" stroke-width="2"`)+ant2(5,3,9,'#6f5a48',1));},
+  carabA(ind){return beetle(ind,{c:'#1c1c1e',lc:'#1a1a1a',w:17,pron:'square',ant:40,legL:34,striae:1,shine:'#b7c0cc'});},
+  carabB(ind){return beetle(ind,{c:'#24291d',lc:'#7a4524',w:15,pron:'round',ant:36,legL:30,striae:1,shine:'#b9c79a'});},
+  rove(ind){const c=shade('#1f1c1b',ind.cj);let s=legs6(28,20,12,6,20,'#3a2a20',1.6)+ant2(46,4,18,'#3a2a20',1.3)+PL([[-46,0],[-56,-4]],c,1.2)+PL([[-46,0],[-56,4]],c,1.2);
+    for(let i=5;i>=0;i--)s+=E(-2-i*8.5,0,6,9-i*.9,shade(c,.05),`stroke="${shade(c,.32)}" stroke-width=".6"`);
+    return s+`<rect x="6" y="-9.5" width="16" height="19" rx="3" fill="${c}"/>`+E(29,0,8,8.5,c)+E(42,0,7,7.5,c)+E(14,-5,6,2,'#fff','opacity=".25"');},
+  antR(ind){return antDraw(ind,{c:'#8b3c1c',legL:34,ant:34,hw:8.5});},
+  antP(ind){return antDraw(ind,{c:'#2c2422',legL:28,ant:26,hw:9.5,grooves:1});},
+  chinch(ind){const c=shade('#1b1a1a',ind.cj);let s=legs6(22,10,-2,8,22,'#7a3a22',1.4)+ant2(46,3,22,'#3a2a20',1.3);
+    s+=E(-2,0,46,15,c)+E(42,0,7,6,c)+E(26,0,10,13,c);
+    return s+E(-14,-6,28,7.5,'#f2f0ea','opacity=".95"')+E(-14,6,28,7.5,'#f2f0ea','opacity=".95"')+P('M-2,-11 L6,-4 L-6,-3Z',c)+P('M-2,11 L6,4 L-6,3Z',c);},
+  liny(ind){const c=shade('#1b1716',ind.cj);return legs8(30,14,8,48,'#6a4a32',1.5)+E(22,0,18,14,c)+E(-22,0,28,22,c)+E(-28,-9,12,6,'#fff','opacity=".28"')+E(39,0,4,4,c);},
+  wolf(ind){const juv=ind.st==='juvenile',c=shade(juv?'#8d7253':'#6b5038',ind.cj);let s=legs8(32,12,9,juv?50:58,c,juv?2:3,shade(c,.4));
+    s+=E(-24,0,27,20,c);for(let i=0;i<4;i++)s+=P(`M${-10-i*8},-6 L${-14-i*8},0 L${-10-i*8},6`,'none',`stroke="${shade(c,-.35)}" stroke-width="1.6"`);
+    s+=E(-8,0,10,4,shade(c,-.4))+E(20,0,21,15,c)+`<rect x="2" y="-3.5" width="38" height="7" rx="3" fill="${shade(c,.42)}"/>`;
+    return s+C(41,-3,2,'#111')+C(41,3,2,'#111')+C(37,-5,1.5,'#111')+C(37,5,1.5,'#111');},
+  harv(ind){const c=shade('#6f5539',ind.cj);return legs8(10,-8,8,120,'#4a3725',1.3)+E(0,0,30,24,c)+E(-4,0,18,13,shade(c,-.3))+C(16,0,3.5,shade(c,-.2));},
+  slug(ind){const c=shade('#8b7d6e',ind.cj);let s=PL([[44,-4],[58,-9]],shade(c,-.2),2.2)+PL([[44,4],[58,9]],shade(c,-.2),2.2)+C(58,-9,1.8,'#2a2420')+C(58,9,1.8,'#2a2420');
+    s+=P('M50,0 C50,-14 20,-16 -10,-13 C-35,-11 -50,-4 -56,0 C-50,4 -35,11 -10,13 C20,16 50,14 50,0Z',c,`stroke="${shade(c,-.25)}" stroke-width=".8"`);
+    s+=E(22,0,22,12,shade(c,-.08),`stroke="${shade(c,-.25)}" stroke-width=".8"`)+C(12,-9,1.6,shade(c,-.5));
+    const r=rngFor('sl'+ind.ph);for(let i=0;i<14;i++)s+=C(-40+r()*85,(r()-.5)*20,1.2,shade(c,-.3));return s+E(-10,-6,24,3,'#fff','opacity=".2"');},
+  snail(ind){const c=shade('#8f6b3c',ind.cj),k=`stroke="${shade(c,-.4)}" stroke-width="1.1"`;
+    return E(30,12,24,8,'#7d7268')+C(0,0,40,c,k)+C(6,3,27,'none',k)+C(10,5,16,'none',k)+C(12,6,7,'none',k)+E(-12,-17,14,7,'#f5e2b8','opacity=".5"');},
+};
+
+/* ---------- species pools ----------
+   ab = expected individuals per bag (A = shaded leaf litter, B = sunny lawn thatch)
+   warm = multiplier under the warming-chamber treatment (+2 °C, ~20% less water)
+   key = true species (life stages of one species share a key) */
+const GROUPS=['Insect','Arachnid (spider, mite, harvestman)','Crustacean (isopod)','Millipede','Centipede','Worm','Snail or slug','Not sure'];
+const SPECIES=[
+ {id:'springE',key:'springE',name:'Slender springtail (Entomobryidae)',grp:0,len:2,ab:{A:10,B:4},warm:.35,move:'jump',hide:.45,desc:'6 short legs; long antennae; slender gray, mottled body; forked tail tucked underneath'},
+ {id:'springG',key:'springG',name:'Globular springtail (Sminthuridae)',grp:0,len:1,ab:{A:4,B:0.1},warm:.3,move:'jump',hide:.45,desc:'6 short legs; round purple-gray body with pale spots; long bent antennae'},
+ {id:'orib',key:'orib',name:'Beetle mite (Oribatida)',grp:1,len:.7,ab:{A:9,B:3},warm:.6,move:'crawl',speed:4,hide:.4,desc:'8 short legs; round, shiny dark brown body, like a tiny bead'},
+ {id:'redmite',key:'redmite',name:'Red velvet mite (Trombidiidae)',grp:1,len:2,ab:{A:1.2,B:0.15},warm:.8,move:'crawl',speed:10,hide:.3,desc:'8 legs; bright red, velvety oval body'},
+ {id:'pseudo',key:'pseudo',name:'Pseudoscorpion',grp:1,len:2.5,ab:{A:.8,B:0},warm:.6,move:'crawl',speed:5,hide:.6,card:.75,cx:-14,desc:'8 legs plus two long arms ending in pincers; brown, flat, segmented rear body; no tail'},
+ {id:'pill',key:'pill',name:'Pill bug (Armadillidium vulgare)',grp:2,len:9,ab:{A:3,B:0.8},warm:.5,move:'crawl',speed:10,hide:.4,variant:{name:'rolled',p:.35},desc:'14 short legs; gray, domed oval body with overlapping plates; no tail spikes',descV:'gray ball with overlapping plates; no legs visible'},
+ {id:'sow',key:'sow',name:'Sow bug (Trachelipus)',grp:2,len:10,ab:{A:3.5,B:0.2},warm:.4,move:'crawl',speed:12,hide:.4,desc:'14 short legs; flatter, bumpy brown-gray oval body with plates; two short tail spikes'},
+ {id:'milliF',key:'milliF',name:'Flat-backed millipede (Polydesmida)',grp:3,len:18,ab:{A:1.5,B:0},warm:.5,move:'crawl',speed:5,hide:.35,desc:'Many legs, 2 pairs per segment; brown body with flat pale side flanges on each segment'},
+ {id:'milliC',key:'milliC',name:'Cylindrical millipede (Julida)',grp:3,len:20,ab:{A:1.2,B:0.1},warm:.6,move:'crawl',speed:4,hide:.35,variant:{name:'curled',p:.5},desc:'Many tiny pale legs, 2 pairs per segment; smooth, shiny, dark round body',descV:'smooth, shiny, dark body coiled into a flat spiral'},
+ {id:'centi',key:'centi',name:'Stone centipede (Lithobius)',grp:4,len:15,ab:{A:1,B:0.05},warm:.7,move:'run',speed:45,hide:.4,desc:'Many legs, 1 pair per segment; flat orange-brown body; long antennae; long last legs'},
+ {id:'wormA',draw:'worm',key:'worm',stage:'adult',name:'Earthworm (Lumbricidae), adult',grp:5,len:50,ab:{A:1,B:1.4},warm:.35,move:'crawl',speed:2,hide:.5,desc:'No legs; long pink segmented body with a thick, darker band near the front'},
+ {id:'wormJ',draw:'worm',key:'worm',stage:'juvenile',name:'Earthworm (Lumbricidae), juvenile',grp:5,len:25,ab:{A:.9,B:1.2},warm:.35,move:'crawl',speed:2,hide:.5,desc:'No legs; pink segmented body, no thick band'},
+ {id:'carabA',key:'carabA',stage:'adult',name:'Black ground beetle (Pterostichus), adult',grp:0,len:12,ab:{A:.9,B:0.25},warm:.9,move:'run',speed:30,hide:.3,desc:'6 legs; shiny black; hard wing covers with fine grooves; square-ish shield behind head; black legs'},
+ {id:'carabL',key:'carabA',stage:'larva',name:'Black ground beetle (Pterostichus), larva',grp:0,len:14,ab:{A:.7,B:0},warm:.8,move:'crawl',speed:8,hide:.45,desc:'6 legs near the front; long, dark, tapering segmented body; large curved jaws; two tail bristles'},
+ {id:'carabB',key:'carabB',name:'Bronze-black ground beetle (Agonum)',grp:0,len:9,ab:{A:.6,B:0.3},warm:.9,move:'run',speed:28,hide:.3,desc:'6 legs; black with a faint bronze-green sheen; grooved wing covers; rounded shield behind head; reddish-brown legs'},
+ {id:'rove',key:'rove',name:'Rove beetle (Staphylinidae)',grp:0,len:6,ab:{A:1.5,B:0.4},warm:.8,move:'run',speed:22,hide:.35,desc:'6 legs; slim black body; short wing covers with most of the segmented abdomen showing'},
+ {id:'maggot',key:'maggot',name:'Fly larva (Diptera)',grp:0,len:6,ab:{A:1.2,B:0.1},warm:.5,move:'crawl',speed:2,hide:.5,desc:'No legs; cream-white, carrot-shaped segmented body; tiny dark mouth hooks at the pointed end'},
+ {id:'antR',key:'antR',name:'Winnow ant (Aphaenogaster)',grp:0,len:5,ab:{A:2.5,B:0},warm:1.2,move:'run',speed:26,hide:.25,desc:'6 long legs; reddish-brown; narrow waist with two bumps; bent antennae'},
+ {id:'antP',key:'antP',name:'Pavement ant (Tetramorium)',grp:0,len:3,ab:{A:0,B:4},warm:1.3,move:'run',speed:20,hide:.25,desc:'6 legs; small, dark brown-black; narrow waist with two bumps; grooved head'},
+ {id:'liny',key:'liny',name:'Sheet-web spider (Linyphiidae)',grp:1,len:2.5,ab:{A:2,B:0.5},warm:.8,move:'run',speed:18,hide:.4,card:.7,desc:'8 thin legs; shiny black, rounded rear body'},
+ {id:'wolfA',draw:'wolf',key:'wolf',stage:'adult',name:'Wolf spider (Lycosidae), adult',grp:1,len:9,ab:{A:.4,B:.8},warm:1,move:'run',speed:50,hide:.25,card:.62,desc:'8 sturdy banded legs; brown with a pale stripe down the front body section; chevrons on rear'},
+ {id:'wolfJ',draw:'wolf',key:'wolf',stage:'juvenile',name:'Wolf spider (Lycosidae), juvenile',grp:1,len:3.5,ab:{A:.6,B:1},warm:1,move:'run',speed:35,hide:.3,card:.65,desc:'8 banded legs; pale tan-brown with a light stripe down the front body section; faint chevrons'},
+ {id:'harv',key:'harv',name:'Harvestman (Opiliones)',grp:1,len:5,ab:{A:.5,B:0},warm:.7,move:'crawl',speed:14,hide:.2,card:.33,desc:'8 extremely long thin legs; one round brown body with a dark saddle'},
+ {id:'slug',key:'slug',name:'Gray field slug (Deroceras)',grp:6,len:20,ab:{A:.7,B:0.15},warm:.25,move:'crawl',speed:1,hide:.5,desc:'No legs; soft gray-brown body with a saddle-like mantle; two eye stalks'},
+ {id:'snail',key:'snail',name:'Glossy snail (Zonitoides)',grp:6,len:5,ab:{A:.8,B:0},warm:.3,move:'still',hide:.5,card:.85,desc:'Coiled, glossy amber-brown shell'},
+ {id:'grub',key:'grub',name:'White grub (scarab beetle larva)',grp:0,len:20,ab:{A:0,B:2},warm:.8,move:'still',hide:.55,desc:'6 legs near the head; fat, C-shaped, cream-white body; brown head; dark rear end'},
+ {id:'wire',key:'wire',name:'Wireworm (click beetle larva)',grp:0,len:15,ab:{A:.3,B:1},warm:.9,move:'crawl',speed:3,hide:.5,desc:'6 tiny legs near the front; slender, shiny, stiff yellow-brown body'},
+ {id:'web',key:'web',name:'Sod webworm (moth caterpillar)',grp:0,len:15,ab:{A:0,B:.8},warm:1,move:'crawl',speed:4,hide:.5,desc:'6 dark legs up front plus stubby legs further back; gray-tan body with rows of dark spots; dark head'},
+ {id:'chinch',key:'chinch',name:'Hairy chinch bug (Blissus)',grp:0,len:3.5,ab:{A:0,B:1.2},warm:1.4,move:'crawl',speed:9,hide:.4,desc:'6 legs; small black body with folded white wings showing black triangles'},
+];
+const SPEC=Object.fromEntries(SPECIES.map(s=>[s.id,s]));
+const KEYNAME={};SPECIES.forEach(s=>{if(!KEYNAME[s.key])KEYNAME[s.key]=s.name.replace(/, (adult|larva|juvenile)$/,'');});
+
+const SITES={
+ A:{label:'Site A',name:'Shaded leaf litter',data:[['Location','Leaf litter under oaks and maples at a wooded campus edge'],['Substrate','Leaf litter (about 4 cm deep) over dark, crumbly soil'],['Moisture','Damp'],['Sun exposure','Full shade'],['Soil temperature (5 cm)','9.5 °C'],['Vegetation cover','Dense tree canopy; sparse ground plants']]},
+ B:{label:'Site B',name:'Sunny lawn edge',data:[['Location','Mowed lawn edge beside a parking lot'],['Substrate','Grass thatch (about 1 cm) over sandy loam'],['Moisture','Dry to slightly damp'],['Sun exposure','Full sun'],['Soil temperature (5 cm)','13.0 °C'],['Vegetation cover','Dense, short, mowed turfgrass']]},
+};
+const WARMDATA={A:[['Treatment','Open-top warming chamber with a partial rain-out shelter, 6 weeks (September–October)'],['Temperature','+2.1 °C average compared with the open plot'],['Water','About 20% less rain reaching the ground'],['Moisture at collection','Slightly damp (drier than Site A)'],['Soil temperature (5 cm)','11.6 °C']],
+ B:[['Treatment','Open-top warming chamber with a partial rain-out shelter, 6 weeks (September–October)'],['Temperature','+2.1 °C average compared with the open plot'],['Water','About 20% less rain reaching the ground'],['Moisture at collection','Dry'],['Soil temperature (5 cm)','15.1 °C']]};
+
+/* ---------- bags ---------- */
+const bagCache={};
+function getBag(id){if(bagCache[id])return bagCache[id];
+  const site=id[0],warm=id[1]==='W',r=rngFor('leaflab1-'+id),inds=[];
+  for(const sp of SPECIES){let l=sp.ab[site]||0;if(warm)l*=sp.warm;if(l<=0)continue;
+    const g=(-Math.log(1-r())-Math.log(1-r()))/2,n=poisson(l*g,r);
+    for(let j=0;j<n;j++)inds.push({sp:sp.id,s:.85+r()*.3,cj:(r()-.5)*.16,ph:r()*6.28,v:sp.variant&&r()<sp.variant.p?sp.variant.name:'',st:sp.stage||''});}
+  shuffle(inds,r);const H=site==='A'&&!warm?4:3;
+  inds.forEach((d,i)=>{d.id=id+'-'+String(i+1).padStart(2,'0');d.h=i%H;d.x=60+r()*(TW-120);d.y=50+r()*(TH-100);d.rot=r()*360;d.hidden=r()<SPEC[d.sp].hide;});
+  return bagCache[id]={id,site,warm,H,inds};}
+const indIndex={};
+function ind(id){if(indIndex[id])return indIndex[id];const b=getBag(id.split('-')[0]);b.inds.forEach(d=>indIndex[d.id]=d);return indIndex[id];}
+const drawCache={};
+function drawInd(d){return drawCache[d.id]||(drawCache[d.id]=DRAW[SPEC[d.sp].draw||d.sp](d));}
+function visLen(d){return Math.max(SPEC[d.sp].len*d.s*PXMM,7);}
+function realMM(d){return SPEC[d.sp].len*d.s;}
+function descOf(d){const sp=SPEC[d.sp],mm=realMM(d);return (d.v&&sp.descV?sp.descV:sp.desc)+'; about '+(mm<2?mm.toFixed(1):Math.round(mm))+' mm long';}
+
+/* card svg */
+function cardSVG(d,w=160,h=120,opts={}){const sp=SPEC[d.sp],s=(sp.card||1)*.95*(w/160),cx=(sp.cx||0)*s,rot=((d.ph*7)%20)-10;
+  let bar='';if(!opts.noBar){const ppm=s*100/realMM(d);let mm=[.25,.5,1,2,5,10,20].find(m=>m*ppm>=22)||20;const px=mm*ppm;
+    bar=`<line x1="10" y1="${h-9}" x2="${f1(10+px)}" y2="${h-9}" stroke="#222" stroke-width="2"/><text x="${f1(14+px)}" y="${h-5}" font-size="11" font-family="Arial" fill="#222">${mm} mm</text>`;}
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><rect width="${w}" height="${h}" fill="#fbfaf6"/><g transform="translate(${f1(w/2-cx)} ${f1(h/2-5)}) rotate(${f1(rot)}) scale(${f1(s*100)/100})">${drawInd(d)}</g>${bar}</svg>`;}
+
+/* ---------- state ---------- */
+let S=load()||fresh();
+function fresh(){return{kit:0,step:'intro',ti:0,trays:[],morphs:[],assign:{},revealed:false,nextM:1};}
+function load(){try{const t=localStorage.getItem(STORE);return t?JSON.parse(t):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function bagsForKit(k){const n=((k-1)%6)+1,site=k<=6?'A':'B';return[site+n,site+'W'+n];}
+function trayLabel(t){const b=getBag(t.bag);return `${SITES[b.site].label}: ${SITES[b.site].name}, ${b.warm?'warmed chamber':'control plot'}`;}
+const cur=()=>S.trays[S.ti];
+const app=document.getElementById('app'),live=document.getElementById('live');
+function say(m){live.textContent='';setTimeout(()=>live.textContent=m,30);}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let view='student';
+
+/* ---------- render router ---------- */
+function render(){stopMotion();if(view==='instructor')return renderInstructor();
+  if(S.step==='intro')return renderIntro();
+  if(S.step==='summary')return renderSummary();
+  const t=cur();if(t.phase==='sort')return renderSort();return renderTray();}
+
+/* ---------- intro ---------- */
+function renderIntro(){
+  app.innerHTML=`<div class="panel">
+  <h1>Virtual Leaf-Litter Lab</h1><p class="sub">Exploring Local Biodiversity: What Lives Right Under Our Feet?</p>
+  <p>Your instructor ran a warming experiment at two contrasting microhabitats: some plots were left open (control) and some were covered with warming chambers. You will sort two virtual sample bags from <b>one</b> site, a control bag and a warmed bag, just like you would with a real tray and a hand lens. Classmates with other kits sort the other site, and the class data will show whether warming affects the two sites differently.</p>
+  <h3>What you will do</h3>
+  <ol><li><b>Search</b> each tray for ${CONFIG.searchMinutes} minutes. Everyone gets the same time, so our data are comparable. Use the hand lens, move debris aside, and watch for movement.</li>
+  <li><b>Sort</b> the organisms you collected into morphotypes: groups that look alike. You do not need species names.</li>
+  <li><b>Repeat</b> for your second tray. Tray 1 is the control (open plot); tray 2 is the warmed chamber at the same site.</li>
+  <li><b>Record</b> everything in your Data Organizer as you go, including your results code. Then compare your sort with the expert key and take the Canvas quiz <i>${esc(CONFIG.quizName)}</i>.</li></ol>
+  <div class="note">Plan on about 45 minutes. Your progress saves in this browser, so use the same device and browser to come back.</div>
+  <h3>Your kit number</h3>
+  <div class="row"><label for="kitSel">Kit number (from your instructor):</label>
+  <select id="kitSel"><option value="">Choose…</option>${Array.from({length:KITS},(_,i)=>`<option value="${i+1}">Kit ${i+1}</option>`).join('')}</select>
+  <button class="btn" id="startBtn" disabled>Start the lab</button></div>
+  <p style="margin-top:10px;font-size:13px;color:var(--mut)">These samples are simulated. The organisms and their numbers are modeled on communities typical of southwest Michigan in fall.</p></div>`;
+  const sel=document.getElementById('kitSel'),b=document.getElementById('startBtn');
+  sel.onchange=()=>b.disabled=!sel.value;
+  b.onclick=()=>{const k=+sel.value;S=fresh();S.kit=k;S.step='tray';S.trays=bagsForKit(k).map(bag=>({bag,phase:'ready',collected:[],timeLeft:CONFIG.searchMinutes*60,handful:0,result:null}));save();render();window.scrollTo(0,0);};}
+
+/* ---------- site info ---------- */
+function siteInfo(t){const b=getBag(t.bag);const rows=b.warm?WARMDATA[b.site]:SITES[b.site].data;
+  return `<div class="panel"><h2>${b.warm?'<span class="tag w">Experiment</span> ':''}${esc(trayLabel(t))}</h2>
+  ${b.warm?`<p style="font-size:14px">In September, plots at ${SITES[b.site].label} (${SITES[b.site].name.toLowerCase()}) were covered with open-top warming chambers for six weeks, similar to the Figueroa et al. (2021) study from the pre-lab. This bag was collected from inside a chamber.</p>`:`<p style="font-size:14px"><span class="tag">Control</span> This bag came from an open plot next to the warming chambers: normal conditions for this site.</p>`}
+  <table class="data">${rows.map(r=>`<tr><th scope="row" style="width:42%">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>
+  <p style="font-size:13px;color:var(--mut);margin-top:6px">Bag ${t.bag} · measured late October</p></div>`;}
+function fieldGuide(){return `<details><summary>Sorting guide (from the pre-lab)</summary>
+  <table class="data" style="margin-top:6px"><tr><th>Legs</th><th>Likely group</th></tr><tr><td>None</td><td>Worms, slugs and snails, some larvae</td></tr><tr><td>6</td><td>Insects (beetles, ants, springtails, caterpillars)</td></tr><tr><td>8</td><td>Arachnids (spiders, mites, harvestmen)</td></tr><tr><td>14</td><td>Isopods (pill bugs, sow bugs)</td></tr><tr><td>Many</td><td>Millipedes (2 pairs per segment), centipedes (1 pair per segment)</td></tr></table>
+  <ul style="font-size:14px;margin:8px 0 0;padding-left:18px"><li>Start big (legs), then look closer: body shape, segments, antennae, wing covers, color pattern, texture.</li><li>Size alone is weak evidence. Check the scale bar.</li><li>When in doubt, split. Combining later is easy.</li></ul></details>`;}
+function trayTabs(){return `<p class="sub" style="margin:0 0 10px">Kit ${S.kit} · Tray ${S.ti+1} of ${S.trays.length}</p>`;}
+
+/* ---------- search tray ---------- */
+let motion=null,timerInt=null,lensOn=false;
+function renderTray(){const t=cur(),b=getBag(t.bag);
+  if(t.phase==='ready'){app.innerHTML=`${trayTabs()}<div class="grid2"><div>${siteInfo(t)}</div><div class="panel"><h2>Ready to search</h2>
+    <p>You will have <b>${CONFIG.searchMinutes} minutes</b> to search this bag. It is spread across ${b.H} handfuls; move between them with the Handful buttons.</p>
+    <ul style="font-size:14px;padding-left:18px"><li>Click an organism to collect it.</li><li>Click leaves or thatch to move them aside. Things hide underneath.</li><li>Turn on the hand lens to magnify. Hold still and watch: tiny animals give themselves away when they move.</li><li>Soil crumbs look a lot like mites.</li></ul>
+    <button class="btn" id="goSearch">Start search timer</button></div></div>`;
+    document.getElementById('goSearch').onclick=()=>{t.phase='search';save();render();};return;}
+  app.innerHTML=`${trayTabs()}<div class="grid2"><div>
+   <div class="panel" style="padding:10px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+     <div class="stat"><div class="timer" id="timerBox">Time left<b id="timerTxt"></b></div><div>Collected<b id="colTxt">${t.collected.length}</b></div><div>Handful<b>${t.handful+1} of ${b.H}</b></div></div>
+     <div class="row"><button class="btn sec sm" id="prevH" ${t.handful===0?'disabled':''}>◀ Handful</button><button class="btn sec sm" id="nextH" ${t.handful>=b.H-1?'disabled':''}>Handful ▶</button>
+     <button class="btn sec sm" id="lensBtn" aria-pressed="${lensOn}">Hand lens: ${lensOn?'on':'off'}</button></div></div>
+    <div id="trayWrap"><svg id="tray" viewBox="0 0 ${TW} ${TH}" role="application" aria-label="Sorting tray, handful ${t.handful+1}. Click organisms to collect them, or use the keyboard search below."></svg></div>
+    <details style="margin-top:8px"><summary>Keyboard or screen-reader search</summary><p style="font-size:14px;margin-top:6px">The tray is divided into 12 sections. Search each section; organisms found there are added to your collection with a description.</p><div class="secgrid" id="secGrid"></div></details>
+   </div></div>
+   <div><div class="panel"><h2>Searching</h2><p style="font-size:14px">Search until the timer ends, then you'll sort what you found. Ending early unlocks only once you have found nearly every organism in this bag.</p>
+    <button class="btn danger" id="endSearch">End search early</button><p id="endNote" style="font-size:13px;color:var(--mut);margin:6px 0 0"></p></div>${siteInfo(t)}${fieldGuide()}</div></div>`;
+  document.getElementById('prevH').onclick=()=>{t.handful--;save();render();};
+  document.getElementById('nextH').onclick=()=>{t.handful++;save();render();};
+  document.getElementById('lensBtn').onclick=()=>{lensOn=!lensOn;render();};
+  twoStep(document.getElementById('endSearch'),'Click again to end search',()=>endSearch());updateEndBtn();
+  buildScene();updateTimer();
+  clearInterval(timerInt);timerInt=setInterval(()=>{if(document.visibilityState!=='visible'||cur()!==t||t.phase!=='search')return;t.timeLeft--;if(t.timeLeft%5===0)save();updateTimer();if(t.timeLeft<=0)endSearch(true);},1000);}
+function updateTimer(){const t=cur(),el=document.getElementById('timerTxt');if(!el)return;const s=Math.max(0,t.timeLeft);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');document.getElementById('timerBox').classList.toggle('low',s<=60);}
+const recov=t=>{const n=getBag(t.bag).inds.length;return n?t.collected.length/n:1;};
+function updateEndBtn(){const b=document.getElementById('endSearch'),nt=document.getElementById('endNote');if(!b)return;const ok=recov(cur())>=.9;b.disabled=!ok;nt.textContent=ok?'You have found nearly everything. You may end now.':'Not yet available: keep searching every handful, or let the timer run out.';}
+function endSearch(auto){const t=cur();clearInterval(timerInt);t.phase='sort';save();render();window.scrollTo(0,0);say(auto?'Time is up. Now sort your specimens.':'Search ended. Now sort your specimens.');}
+function twoStep(btn,msg,fn){let armed=false,orig=btn.textContent,tm;btn.onclick=()=>{if(armed){clearTimeout(tm);fn();return;}armed=true;btn.textContent=msg;tm=setTimeout(()=>{armed=false;btn.textContent=orig;},4000);};}
+
+function leafPath(r,cx,cy,rx,ry,rot){const n=9,pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=.7+r()*.4;pts.push([Math.cos(a)*rx*k,Math.sin(a)*ry*k]);}
+  const c=Math.cos(rot),s=Math.sin(rot);return 'M'+pts.map(p=>f1(cx+p[0]*c-p[1]*s)+','+f1(cy+p[0]*s+p[1]*c)).join('L')+'Z';}
+function debrisPiece(r,site,dry,x,y,size){const rot=r()*Math.PI;
+  if(site==='A'){const pal=dry?['#a8784a','#b98e5c','#9c7046','#c4a272','#8e6a44']:['#8b5a2b','#a0522d','#6b4423','#b5853f','#7a5c3a','#5c3d24'];const col=pal[Math.floor(r()*pal.length)];
+    const rx=size,ry=size*(.45+r()*.35),c=Math.cos(rot),s=Math.sin(rot);
+    return `<path d="${leafPath(r,x,y,rx,ry,rot)}" fill="${col}" stroke="${shade(col,-.3)}" stroke-width="1"/><line x1="${f1(x-c*rx*.8)}" y1="${f1(y-s*rx*.8)}" x2="${f1(x+c*rx*.8)}" y2="${f1(y+s*rx*.8)}" stroke="${shade(col,-.35)}" stroke-width="1.2"/>`;}
+  let g='';const pal=dry?['#d8c48e','#c9b27a','#e2d3a6','#bfa76c']:['#c8b27a','#a8935a','#d9c99a','#8a9a4a','#6f8f3a'];
+  for(let i=0;i<7;i++){const a=rot+(r()-.5)*.9,l=size*(1.2+r()),cx=x+(r()-.5)*size*.6,cy=y+(r()-.5)*size*.6,col=pal[Math.floor(r()*pal.length)];
+    g+=`<line x1="${f1(cx-Math.cos(a)*l/2)}" y1="${f1(cy-Math.sin(a)*l/2)}" x2="${f1(cx+Math.cos(a)*l/2)}" y2="${f1(cy+Math.sin(a)*l/2)}" stroke="${col}" stroke-width="${f1(2+r()*2.5)}" stroke-linecap="round"/>`;}
+  return g;}
+function buildScene(){const t=cur(),b=getBag(t.bag),h=t.handful,r=rngFor('deb-'+b.id+'-'+h),dry=b.warm;
+  const svg=document.getElementById('tray');const col=new Set(t.collected);
+  let base='';const crumbC=['#3b2b20','#4a3a2a','#2e2219','#5a4632'];
+  const nPieces=b.site==='A'?60:150;for(let i=0;i<nPieces;i++)base+=debrisPiece(r,b.site,dry,r()*TW,r()*TH,b.site==='A'?14+r()*40:14+r()*22);
+  if(b.site==='A')for(let i=0;i<8;i++){const x=r()*TW,y=r()*TH,a=r()*Math.PI,l=60+r()*140;base+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+Math.cos(a)*l)}" y2="${f1(y+Math.sin(a)*l)}" stroke="#6b5a48" stroke-width="${f1(4+r()*5)}" stroke-linecap="round"/>`;}
+  else for(let i=0;i<6;i++){let x=r()*TW,y=r()*TH,pts=[[x,y]];for(let k=0;k<6;k++){x+=(r()-.3)*40;y+=(r()-.5)*40;pts.push([x,y]);}base+=PL(pts,'#d9cfb8',1.5);}
+  for(let i=0;i<140;i++)base+=C(r()*TW,r()*TH,1.5+r()*3,crumbC[Math.floor(r()*4)]);
+  const orgs=b.inds.filter(d=>d.h===h&&!col.has(d.id));let og='',cv='',ci=0;
+  for(const d of orgs){const vis=visLen(d),k=vis/100,hit=Math.max(9,Math.min(vis*.35,30))/k;
+    og+=`<g class="org" data-id="${d.id}" transform="translate(${f1(d.x)} ${f1(d.y)}) rotate(${f1(d.rot)}) scale(${(+k.toFixed(4))})">${drawInd(d)}<circle r="${f1(hit)}" fill="#000" fill-opacity="0"/></g>`;
+    if(d.hidden){const sz=Math.min(Math.max(vis*.6,18),70)+r()*12;const ox=(r()-.5)*sz*.6,oy=(r()-.5)*sz*.6;
+      cv+=`<g class="cover" data-c="${ci++}">${debrisPiece(r,b.site,dry,d.x+ox,d.y+oy,sz)}<ellipse cx="${f1(d.x+ox)}" cy="${f1(d.y+oy)}" rx="${f1(sz)}" ry="${f1(sz*.7)}" fill="#000" fill-opacity="0"/></g>`;}}
+  for(let i=0;i<10;i++){const x=r()*TW,y=r()*TH,sz=22+r()*30;cv+=`<g class="cover" data-c="${ci++}">${debrisPiece(r,b.site,dry,x,y,sz)}<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(sz)}" ry="${f1(sz*.7)}" fill="#000" fill-opacity="0"/></g>`;}
+  svg.innerHTML=`<defs><clipPath id="lensClip"><circle id="lensCirc" r="95" cx="-500" cy="-500"/></clipPath></defs>
+   <g id="scene"><rect width="${TW}" height="${TH}" fill="${dry?'#f3efe6':'#efebe2'}"/>${base}<g id="orgs">${og}</g><g id="covers">${cv}</g></g>
+   <g id="lens" clip-path="url(#lensClip)" pointer-events="none" style="display:${lensOn?'inline':'none'}"><use id="lensUse" href="#scene"/></g>
+   <circle id="lensRing" r="95" cx="-500" cy="-500" fill="none" stroke="#2b2b2b" stroke-width="6" pointer-events="none" style="display:${lensOn?'inline':'none'}"/>`;
+  svg.onclick=e=>{const o=e.target.closest('.org');if(o){collect(o.dataset.id,o);return;}const c=e.target.closest('.cover');if(c&&!c.dataset.l){c.dataset.l=1;c.classList.add('lifted');const a=hashStr(c.dataset.c+'x')%360*Math.PI/180;c.setAttribute('transform',`translate(${f1(Math.cos(a)*45)} ${f1(Math.sin(a)*45)})`);c.style.opacity=.22;c.style.pointerEvents='none';}};
+  svg.onpointermove=e=>{if(!lensOn)return;const p=svgPt(svg,e);moveLens(p.x,p.y);};
+  svg.onpointerleave=()=>moveLens(-500,-500);
+  // keyboard sections
+  const sg=document.getElementById('secGrid');sg.innerHTML=Array.from({length:12},(_,i)=>`<button class="btn sec sm" data-s="${i}">Section ${i+1}</button>`).join('');
+  sg.onclick=e=>{const btn=e.target.closest('button');if(!btn)return;const i=+btn.dataset.s,cx=i%4,cy=Math.floor(i/4);const x0=cx*TW/4,y0=cy*TH/3;
+    const found=b.inds.filter(d=>d.h===h&&!t.collected.includes(d.id)&&d.x>=x0&&d.x<x0+TW/4&&d.y>=y0&&d.y<y0+TH/3);
+    found.forEach(d=>collect(d.id,svg.querySelector(`.org[data-id="${d.id}"]`),true));btn.disabled=true;
+    say(`Section ${i+1}: found ${found.length} organism${found.length===1?'':'s'}. `+found.map(d=>descOf(d)).join('. ')+`. Total collected: ${t.collected.length}.`);};
+  startMotion(orgs);}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function moveLens(x,y){const c=document.getElementById('lensCirc'),ring=document.getElementById('lensRing'),u=document.getElementById('lensUse');if(!c)return;
+  c.setAttribute('cx',x);c.setAttribute('cy',y);ring.setAttribute('cx',x);ring.setAttribute('cy',y);u.setAttribute('transform',`translate(${x} ${y}) scale(3) translate(${-x} ${-y})`);}
+function collect(id,el,quiet){const t=cur();if(t.phase!=='search'||t.collected.includes(id))return;t.collected.push(id);save();
+  const d=ind(id);if(el){el.remove();const svg=document.getElementById('tray');svg.insertAdjacentHTML('beforeend',`<circle class="ping" cx="${f1(d.mx??d.x)}" cy="${f1(d.my??d.y)}" r="${f1(Math.max(14,Math.min(visLen(d)*.5,60)))}"/>`);setTimeout(()=>{const p=svg.querySelector('.ping');p&&p.remove();},500);}
+  if(motion)motion.list=motion.list.filter(m=>m.d.id!==id);
+  const ct=document.getElementById('colTxt');if(ct)ct.textContent=t.collected.length;updateEndBtn();if(!quiet)say('Collected. Total: '+t.collected.length);}
+
+/* movement */
+function startMotion(orgs){const svg=document.getElementById('tray');const r=rngFor('mv'+Date.now());const list=[];
+  for(const d of orgs){const sp=SPEC[d.sp];if(sp.move==='still')continue;const el=svg.querySelector(`.org[data-id="${d.id}"]`);
+    list.push({d,el,x:d.x,y:d.y,hd:d.rot*Math.PI/180,st:'rest',tm:1+r()*6,sp:sp.speed||0,type:sp.move,k:visLen(d)/100});}
+  motion={list,r,last:performance.now(),raf:0};
+  const step=now=>{if(!motion)return;const dt=Math.min(.1,(now-motion.last)/1000);motion.last=now;
+    for(const m of motion.list){m.tm-=dt;
+      if(m.type==='jump'){if(m.tm<=0){const a=r()*6.28,dist=25+r()*55;m.x=clamp(m.x+Math.cos(a)*dist,20,TW-20);m.y=clamp(m.y+Math.sin(a)*dist,20,TH-20);m.hd=a;m.tm=2+r()*6;set(m);}continue;}
+      if(m.tm<=0){m.st=m.st==='rest'?'move':'rest';m.tm=m.st==='move'?.6+r()*2.5:2+r()*7;}
+      if(m.st==='move'){m.hd+=(r()-.5)*2*dt;const v=m.sp*(m.type==='run'?1:.8);let nx=m.x+Math.cos(m.hd)*v*dt,ny=m.y+Math.sin(m.hd)*v*dt;
+        if(nx<20||nx>TW-20||ny<20||ny>TH-20){m.hd+=Math.PI*.7;nx=clamp(nx,20,TW-20);ny=clamp(ny,20,TH-20);}m.x=nx;m.y=ny;set(m);}}
+    motion.raf=requestAnimationFrame(step);};
+  function set(m){m.d.mx=m.x;m.d.my=m.y;if(m.el)m.el.setAttribute('transform',`translate(${f1(m.x)} ${f1(m.y)}) rotate(${f1(m.hd*180/Math.PI)}) scale(${+m.k.toFixed(4)})`);}
+  motion.raf=requestAnimationFrame(step);}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function stopMotion(){if(motion){cancelAnimationFrame(motion.raf);motion=null;}clearInterval(timerInt);}
+
+/* ---------- sorting ---------- */
+let sel=new Set(),bigCards=false;
+function renderSort(){const t=cur();const specs=t.collected.map(ind);
+  const unassigned=specs.filter(d=>!S.assign[d.id]).length;
+  const usedHere=new Set(specs.map(d=>S.assign[d.id]).filter(Boolean));
+  app.innerHTML=`${trayTabs()}<div class="grid2"><div>
+   <div class="panel"><h2>Sort your specimens: ${esc(trayLabel(t))}</h2>
+    <p style="font-size:14px">Select one or more specimens, then make a new morphotype from them or add them to an existing one. Morphotypes you create carry over to the next trays, so you can reuse them when the same kind shows up.</p>
+    <div class="row" style="margin-bottom:8px"><span class="tag">${specs.length} specimens</span><span class="tag">${unassigned} not yet sorted</span><span class="tag">${usedHere.size} morphotypes in this tray</span>
+     <button class="btn sec sm" id="selUn">Select all unsorted</button><button class="btn sec sm" id="clrSel">Clear selection</button><button class="btn sec sm" id="sizeBtn">${bigCards?'Smaller':'Larger'} view</button></div>
+    ${specs.length?`<div class="cards ${bigCards?'big':''}" id="cards">${specs.map((d,i)=>{const m=S.morphs.find(m=>m.id===S.assign[d.id]);
+      return `<button class="card ${sel.has(d.id)?'sel':''} ${m?'':'un'}" data-id="${d.id}" aria-pressed="${sel.has(d.id)}" aria-label="Specimen ${i+1}: ${esc(descOf(d))}. ${m?'Morphotype '+esc(m.code):'Not sorted'}.">${cardSVG(d)}<span class="num">#${i+1}</span><span class="badge">${m?esc(m.code):'unsorted'}</span></button>`;}).join('')}</div>`:'<p>You did not collect any organisms from this bag. Record 0 morphotypes and 0 individuals.</p>'}
+   </div></div>
+   <div class="sticky"><div class="panel"><h2>Morphotypes</h2>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" id="newM" ${sel.size?'':'disabled'}>New morphotype from selected (${sel.size})</button><button class="btn sec sm" id="unM" ${sel.size?'':'disabled'}>Unsort selected</button></div>
+    <div id="mlist">${S.morphs.map(m=>morphBox(m,specs)).join('')||'<p style="font-size:14px;color:var(--mut)">No morphotypes yet.</p>'}</div>
+    <div class="note" style="margin-top:8px"><b>This tray:</b> ${usedHere.size} morphotypes, ${specs.length} individuals.</div>
+    <button class="btn" id="finishTray" style="margin-top:10px;width:100%" ${unassigned?'disabled':''}>${unassigned?`Sort all specimens to finish (${unassigned} left)`:'Finish this tray'}</button>
+   </div>${fieldGuide()}${siteInfo(t)}</div></div>`;
+  const cards=document.getElementById('cards');
+  if(cards)cards.onclick=e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);rerenderKeepFocus(id);};
+  document.getElementById('selUn').onclick=()=>{specs.forEach(d=>{if(!S.assign[d.id])sel.add(d.id);});render();};
+  document.getElementById('clrSel').onclick=()=>{sel.clear();render();};
+  document.getElementById('sizeBtn').onclick=()=>{bigCards=!bigCards;render();};
+  document.getElementById('newM').onclick=()=>{const m={id:'m'+S.nextM,code:'Morphotype '+S.nextM,grp:'',desc:''};S.nextM++;S.morphs.push(m);sel.forEach(id=>S.assign[id]=m.id);sel.clear();save();render();
+    const inp=document.querySelector(`[data-mcode="${m.id}"]`);if(inp){inp.focus();inp.select();}say('New morphotype created. Give it a name and description.');};
+  document.getElementById('unM').onclick=()=>{sel.forEach(id=>delete S.assign[id]);sel.clear();save();render();};
+  const ml=document.getElementById('mlist');
+  ml.onclick=e=>{const b=e.target.closest('button');if(!b)return;const mid=b.dataset.m;
+    if(b.dataset.act==='add'){sel.forEach(id=>S.assign[id]=mid);sel.clear();save();render();say('Added to morphotype.');}
+    if(b.dataset.act==='sel'){specs.forEach(d=>{if(S.assign[d.id]===mid)sel.add(d.id);});render();}
+    if(b.dataset.act==='del'){S.morphs=S.morphs.filter(m=>m.id!==mid);save();render();}};
+  ml.oninput=e=>{const el=e.target,m=S.morphs.find(m=>m.id===(el.dataset.mcode||el.dataset.mdesc||el.dataset.mgrp));if(!m)return;
+    if(el.dataset.mcode){m.code=el.value.slice(0,24);document.querySelectorAll(`.card`).forEach(c=>{if(S.assign[c.dataset.id]===m.id)c.querySelector('.badge').textContent=m.code;});}
+    if(el.dataset.mdesc)m.desc=el.value;if(el.dataset.mgrp)m.grp=el.value;save();};
+  document.getElementById('finishTray').onclick=()=>{t.result={m:usedHere.size,i:specs.length};t.phase='done';sel.clear();
+    if(S.ti<S.trays.length-1){S.ti++;}else S.step='summary';save();render();window.scrollTo(0,0);say('Tray finished.');};}
+function morphBox(m,specs){const here=specs.filter(d=>S.assign[d.id]===m.id);const total=Object.values(S.assign).filter(v=>v===m.id).length;
+  return `<div class="morph"><label class="lbl" for="mc_${m.id}">Name / code</label><input type="text" id="mc_${m.id}" data-mcode="${m.id}" value="${esc(m.code)}">
+   <label class="lbl" for="mg_${m.id}">General category</label><select id="mg_${m.id}" data-mgrp="${m.id}"><option value="">Choose…</option>${GROUPS.map(g=>`<option ${m.grp===g?'selected':''}>${g}</option>`).join('')}</select>
+   <label class="lbl" for="md_${m.id}">Description (legs, shape, color, texture)</label><textarea id="md_${m.id}" data-mdesc="${m.id}">${esc(m.desc)}</textarea>
+   <div class="thumbs" aria-hidden="true">${here.slice(0,12).map(d=>cardSVG(d,64,48,{noBar:1})).join('')}</div>
+   <div class="row"><span style="font-size:13px"><b>${here.length}</b> in this tray</span>
+   <button class="btn sm" data-act="add" data-m="${m.id}" ${sel.size?'':'disabled'}>Add selected</button>${here.length?`<button class="btn sec sm" data-act="sel" data-m="${m.id}">Select these</button>`:''}${total===0?`<button class="btn danger sm" data-act="del" data-m="${m.id}">Delete</button>`:''}</div></div>`;}
+function rerenderKeepFocus(id){const y=window.scrollY;render();window.scrollTo(0,y);const c=document.querySelector(`.card[data-id="${id}"]`);if(c)c.focus({preventScroll:true});}
+
+/* ---------- summary & reveal ---------- */
+const p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
+function checksum(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).toUpperCase().padStart(2,'0');}
+function resultsCode(){const [c,w]=S.trays,site=getBag(c.bag).site;const body=`LB2-K${p2(S.kit)}-${site}-C${p2(c.result.m)}.${p3(c.result.i)}.${rp(c)}-W${p2(w.result.m)}.${p3(w.result.i)}.${rp(w)}`;return body+'-'+checksum(body);}
+const rp=t=>p2(Math.min(99,Math.round(recov(t)*100)));
+function renderSummary(){const code=resultsCode();
+  const rows=S.trays.map(t=>`<tr><td>${esc(trayLabel(t))} <span style="color:var(--mut)">(bag ${t.bag})</span></td><td>${t.result.m}</td><td>${t.result.i}</td></tr>`).join('');
+  const mt=S.morphs.filter(m=>Object.values(S.assign).includes(m.id));
+  app.innerHTML=`<div class="panel"><h1>Your results</h1><p class="sub">Kit ${S.kit}</p>
+   <table class="data" style="max-width:640px"><tr><th>Tray</th><th>Morphotypes</th><th>Individuals</th></tr>${rows}</table>
+   <h3>Your results code</h3><div class="code" id="codeBox">${code}</div>
+   <div class="row noprint" style="margin-top:8px"><button class="btn sec sm" id="copyCode">Copy code</button><button class="btn sec sm" id="printBtn">Print or save my morphotype table</button></div>
+   <div class="note noprint" style="margin-top:10px">Copy this code and your numbers into your Data Organizer (Box 3) and your morphotypes into Box 4. You will paste the code into the Canvas quiz <b>${esc(CONFIG.quizName)}</b>.</div></div>
+  <div class="panel"><h2>Your morphotypes</h2><table class="data"><tr><th>Morphotype</th><th>Sketch</th><th>Category</th><th>Description</th>${S.trays.map((t,i)=>`<th>Tray ${i+1}</th>`).join('')}</tr>
+   ${mt.map(m=>{const ex=Object.keys(S.assign).find(id=>S.assign[id]===m.id);return `<tr><td><b>${esc(m.code)}</b></td><td style="width:80px">${cardSVG(ind(ex),96,72,{noBar:1}).replace('<svg','<svg style="width:80px"')}</td><td>${esc(m.grp||'—')}</td><td>${esc(m.desc||'—')}</td>${S.trays.map(t=>`<td>${t.collected.filter(id=>S.assign[id]===m.id).length}</td>`).join('')}</tr>`;}).join('')}</table>
+   <p style="font-size:13px;color:var(--mut);margin-top:6px">${S.trays.map((t,i)=>`Tray ${i+1} = ${esc(trayLabel(t))}`).join('; ')}</p></div>
+  <div class="panel noprint">${S.revealed?revealHTML():`<h2>Compare with the expert key</h2><p>See how an expert would have sorted your bags: which organisms you missed, and where your morphotypes split or lumped species. Use it to fill in Box 5 of your Data Organizer. Your results are already locked, so opening the key does not change your data.</p>
+   <label class="row" style="margin:8px 0"><input type="checkbox" id="subChk"> I have copied my results code into my Data Organizer.</label><button class="btn" id="revBtn" disabled>Show the expert key</button>`}</div>`;
+  document.getElementById('copyCode').onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>say('Code copied.'));}catch(e){}const r=document.createRange();r.selectNodeContents(document.getElementById('codeBox'));const s=getSelection();s.removeAllRanges();s.addRange(r);};
+  document.getElementById('printBtn').onclick=()=>window.print();
+  const chk=document.getElementById('subChk');if(chk){chk.onchange=()=>document.getElementById('revBtn').disabled=!chk.checked;document.getElementById('revBtn').onclick=()=>{S.revealed=true;save();render();};}}
+function revealHTML(){let h='<h2>Expert key</h2><p style="font-size:14px">An expert identified every organism in your bags to species. Life stages of the same species (larva and adult, juvenile and adult) count as one species.</p>';
+  S.trays.forEach((t,i)=>{const b=getBag(t.bag),col=new Set(t.collected);const keys={};
+    b.inds.forEach(d=>{const k=SPEC[d.sp].key;keys[k]=keys[k]||{bag:0,got:0,morphs:new Set(),stages:new Set(),vars:new Set()};keys[k].bag++;if(col.has(d.id)){keys[k].got++;keys[k].morphs.add(S.assign[d.id]);keys[k].stages.add(SPEC[d.sp].stage||'');keys[k].vars.add(d.v||'normal');}});
+    const mname=id=>(S.morphs.find(m=>m.id===id)||{}).code||'?';
+    const found=Object.values(keys).filter(k=>k.got).length;
+    h+=`<h3>Tray ${i+1}: ${esc(trayLabel(t))} (bag ${t.bag})</h3><p style="font-size:14px">Species in the bag: <b>${Object.keys(keys).length}</b> · Species you collected: <b>${found}</b> · Your morphotypes: <b>${t.result.m}</b> · Individuals in the bag: <b>${b.inds.length}</b>, you collected <b>${t.result.i}</b></p>
+     <table class="data"><tr><th>Species</th><th>In bag</th><th>You found</th><th>Your morphotype(s)</th></tr>${Object.entries(keys).map(([k,v])=>`<tr><td>${esc(KEYNAME[k])}</td><td>${v.bag}</td><td>${v.got}</td><td>${[...v.morphs].map(mname).map(esc).join(', ')||'—'}</td></tr>`).join('')}</table>`;
+    const splits=Object.entries(keys).filter(([k,v])=>v.morphs.size>1);
+    const byM={};t.collected.forEach(id=>{const m=S.assign[id];(byM[m]=byM[m]||new Set()).add(SPEC[ind(id).sp].key);});
+    const lumps=Object.entries(byM).filter(([m,s])=>s.size>1);
+    splits.forEach(([k,v])=>{const stg=[...v.stages].filter(Boolean);h+=`<div class="flag"><b>Split (over-count):</b> ${esc(KEYNAME[k])} went into ${v.morphs.size} morphotypes (${[...v.morphs].map(mname).map(esc).join(', ')}). ${stg.length>1?'These were different life stages ('+stg.join(' and ')+') of one species.':v.vars.size>1?'Some individuals were '+[...v.vars].filter(x=>x!=='normal').join('/')+' up, which changes how they look.':'Compare these specimens again: which features did you use to separate them, and do those features hold up?'}</div>`;});
+    lumps.forEach(([m,s])=>{h+=`<div class="flag l"><b>Lumped (under-count):</b> ${esc(mname(m))} contains ${s.size} species: ${[...s].map(k=>esc(KEYNAME[k])).join('; ')}.</div>`;});
+    const missed=Object.entries(keys).filter(([k,v])=>!v.got);if(missed.length)h+=`<div class="flag m"><b>Missed:</b> ${missed.map(([k])=>esc(KEYNAME[k])).join('; ')}.</div>`;});
+  return h+`<p style="font-size:14px;margin-top:10px">Think about it: did splitting and lumping cancel out, or push your count one way? How might the class's different sorting choices affect our comparison between sites?</p>`;}
+
+/* ---------- instructor tools ---------- */
+function renderInstructor(){
+  app.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h1>Instructor tools</h1><button class="btn sec" id="backBtn">Back to the lab</button></div>
+  <p class="sub">For faculty. Students don't need this page.</p></div>
+  <div class="panel"><h2>1. Set up in Canvas</h2><ol>
+   <li>Students use the lab at <code>lmc-biology.github.io/biol107-interactives/leaf-litter-lab.html</code> (linked from the Stage 1 quiz). Instructor tools appear only when you add <code>?instructor</code> to the end of that address, so students do not see the answer key button. Canvas Files blocks this page's scripts, so keep it hosted on GitHub Pages.</li>
+   <li>Assign each student a <b>kit number from 1 to 12</b>. Kits 1–6 sort Site A (control bag, then warmed bag); kits 7–12 sort Site B. Split the class evenly between 1–6 and 7–12 so both sites get data. In classes over 12, reuse kits; duplicate kits sort identical bags, so spread them evenly.</li>
+   <li>Optional: change the search time by editing <code>searchMinutes</code> near the top of the file (default ${CONFIG.searchMinutes} minutes per tray).</li>
+   <li>Each student compares control vs. warmed at one site; the site-by-warming comparison comes from the pooled class data (section 3). Habitat data for each tray appear on screen.</li></ol></div>
+  <div class="panel"><h2>2. Canvas quizzes</h2>
+   <p>Import the two quiz files that come with this lab (Course Settings → Import Course Content → QTI .zip file). <b>${esc(CONFIG.quizName)}</b> collects each student's results code in question 1. Open Stage 2 after you post the class results (section 3). See the Instructor Key for answers, scoring, and the rubric.</p>
+   <p>To pool data after Stage 1 closes: Classic Quizzes → <i>Quiz Statistics → Student Analysis</i> (CSV). New Quizzes → <i>Reports → Student Analysis</i>. Open the CSV, copy everything, and paste it below. The tool finds the codes automatically and ignores everything else.</p></div>
+  <div class="panel"><h2>3. Pool class data</h2>
+   <label for="poolIn" class="lbl">Paste the CSV contents or a list of codes</label><textarea id="poolIn" style="width:100%;min-height:110px;font:13px ui-monospace,monospace"></textarea>
+   <div class="row" style="margin-top:6px"><button class="btn" id="poolBtn">Analyze</button><button class="btn sec" id="demoBtn">Try sample data</button></div><div id="poolOut" style="margin-top:12px"></div></div>
+  <div class="panel"><h2>4. Answer key (all bags)</h2><button class="btn sec" id="keyBtn">Show answer key</button><div id="keyOut"></div></div>
+  <div class="panel"><h2>5. Specimen gallery</h2><p style="font-size:14px">Every organism type in the pools, with names. Useful for building a review activity.</p><button class="btn sec" id="galBtn">Show gallery</button><div id="galOut"></div></div>`;
+  document.getElementById('backBtn').onclick=()=>{view='student';render();window.scrollTo(0,0);};
+  document.getElementById('poolBtn').onclick=()=>pool(document.getElementById('poolIn').value);
+  document.getElementById('demoBtn').onclick=()=>{const codes=[];for(let k=1;k<=24;k++)codes.push(simCode(((k-1)%12)+1,k));document.getElementById('poolIn').value=codes.join('\n');pool(codes.join('\n'));};
+  document.getElementById('keyBtn').onclick=()=>{const rows=[];for(const s of['A','B','AW','BW'])for(let n=1;n<=6;n++){const b=getBag(s+n),k=new Set(b.inds.map(d=>SPEC[d.sp].key));rows.push({id:s+n,t:s,sp:k.size,ind:b.inds.length});}
+    const lab={A:'Site A',B:'Site B',AW:'Site A warmed',BW:'Site B warmed'};
+    const mean=(t,f)=>{const r=rows.filter(x=>x.t===t);return (r.reduce((a,x)=>a+x[f],0)/r.length).toFixed(1);};
+    document.getElementById('keyOut').innerHTML=`<table class="data" style="margin-top:8px"><tr><th>Treatment</th>${[1,2,3,4,5,6].map(n=>`<th>Bag ${n}<br><span style="font-weight:400">species / individuals</span></th>`).join('')}<th>Mean</th></tr>
+     ${['A','B','AW','BW'].map(t=>`<tr><th>${lab[t]}</th>${rows.filter(x=>x.t===t).map(x=>`<td>${x.sp} / ${x.ind}</td>`).join('')}<td><b>${mean(t,'sp')} / ${mean(t,'ind')}</b></td></tr>`).join('')}</table>
+     <p style="font-size:13px;color:var(--mut)">True species richness counts life stages of one species once. Student morphotype counts will differ: students miss organisms during the timed search, and they split and lump.</p>`;};
+  document.getElementById('galBtn').onclick=()=>{document.getElementById('galOut').innerHTML=`<div class="gal" style="margin-top:8px">${SPECIES.flatMap(sp=>{const vs=[{sp:sp.id,s:1,cj:0,ph:1,v:'',st:sp.stage||'',id:'g-'+sp.id}];if(sp.variant)vs.push({...vs[0],v:sp.variant.name,id:'g-'+sp.id+'v'});return vs;}).map(d=>`<figure>${cardSVG(d,200,150)}<figcaption><b>${esc(SPEC[d.sp].name)}</b>${d.v?' ('+d.v+')':''}<br>${esc(GROUPS[SPEC[d.sp].grp])} · ~${SPEC[d.sp].len} mm · Site A ${SPEC[d.sp].ab.A}, Site B ${SPEC[d.sp].ab.B} per bag</figcaption></figure>`).join('')}</div>`;};}
+function simCode(k,seed){const r=rngFor('sim'+seed),bs=bagsForKit(k);const res=bs.map(id=>{const b=getBag(id),got=b.inds.filter(()=>r()<(seed%7===0?.4:.75));const ks=new Set(got.map(d=>SPEC[d.sp].key));return{m:Math.max(0,ks.size+Math.round((r()-.4)*3)),i:got.length};});
+  const body=`LB2-K${p2(k)}-${getBag(bs[0]).site}-C${p2(res[0].m)}.${p3(res[0].i)}.${p2(Math.round(res[0].i/getBag(bs[0]).inds.length*100))}-W${p2(res[1].m)}.${p3(res[1].i)}.${p2(Math.round(res[1].i/getBag(bs[1]).inds.length*100))}`;return body+'-'+checksum(body);}
+function pool(txt){const re=/LB2-K(\d{2})-([AB])-C(\d{2})\.(\d{3})\.(\d{2})-W(\d{2})\.(\d{3})\.(\d{2})-([0-9A-Z]{2})/g;let m,seen=new Set(),bad=0;const low=[];const T={A:[],AW:[],B:[],BW:[]},D={A:[],B:[]};
+  while((m=re.exec(txt))){const code=m[0];if(seen.has(code))continue;seen.add(code);const body=code.slice(0,-3);if(checksum(body)!==m[9]){bad++;continue;}
+    const c={m:+m[3],i:+m[4]},w={m:+m[6],i:+m[7]};if(+m[5]<50||+m[8]<50)low.push(`Kit ${+m[1]} (control ${+m[5]}%, warmed ${+m[8]}%)`);T[m[2]].push(c);T[m[2]+'W'].push(w);D[m[2]].push({m:w.m-c.m,i:w.i-c.i});}
+  const out=document.getElementById('poolOut');const n=seen.size-bad;
+  if(!n){out.innerHTML='<div class="warnbox">No valid results codes found. Codes look like LB2-K03-A-C07.041.80-W06.022.75-XX.</div>';return;}
+  const lab={A:'Site A control',AW:'Site A warmed',B:'Site B control',BW:'Site B warmed'};
+  const st=(arr,f)=>{if(!arr.length)return{n:0,mean:'—',min:'—',max:'—'};const v=arr.map(x=>x[f]);return{n:v.length,mean:(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1),min:Math.min(...v),max:Math.max(...v)};};
+  const tbl=`<table class="data"><tr><th>Treatment</th><th>n</th><th>Morphotypes: mean (range)</th><th>Individuals: mean (range)</th></tr>${Object.keys(T).map(k=>{const a=st(T[k],'m'),b=st(T[k],'i');return `<tr><th>${lab[k]}</th><td>${a.n}</td><td>${a.mean} (${a.min}–${a.max})</td><td>${b.mean} (${b.min}–${b.max})</td></tr>`;}).join('')}</table>`;
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,fmt=v=>isNaN(v)?'—':(v>0?'+':'')+v.toFixed(1),pct=(k,f)=>{const c=mean(T[k].map(x=>x[f])),w=mean(T[k+'W'].map(x=>x[f]));return c?fmt((w-c)/c*100)+'%':'—';};
+  const eff=`<h3>Effect of warming at each site</h3><table class="data"><tr><th>Site</th><th>n students</th><th>Morphotypes: average change per student</th><th>Individuals: average change per student</th></tr>${['A','B'].map(k=>`<tr><th>Site ${k}</th><td>${D[k].length}</td><td>${fmt(mean(D[k].map(x=>x.m)))} (${pct(k,'m')})</td><td>${fmt(mean(D[k].map(x=>x.i)))} (${pct(k,'i')})</td></tr>`).join('')}</table>
+   <p style="font-size:13px;color:var(--mut)">Change = warmed bag minus control bag for each student, averaged. Percent = change in the class means.</p>`;
+  out.innerHTML=`<p><b>${n}</b> valid code${n===1?'':'s'}${bad?`; <span style="color:var(--warn)">${bad} code${bad===1?'':'s'} failed the check (mistyped or edited)</span>`:''}.</p>${low.length?`<div class="warnbox" style="margin-bottom:10px"><b>Low recovery (under 50% of organisms found in a bag):</b> ${low.join('; ')}. Their data still count as real samples; consider a follow-up.</div>`:''}${tbl}${eff}
+   <div class="row" style="align-items:flex-start;margin-top:12px">${dotPlot(T,'m','Morphotypes per bag',lab)}${dotPlot(T,'i','Individuals per bag',lab)}</div>
+   <p style="font-size:13px;color:var(--mut)">Each dot is one student's bag; the dark bar is the mean. Project this for the variation discussion.</p>`;}
+function dotPlot(T,f,title,lab){const W=460,H=300,L=44,B=40,keys=Object.keys(T);const all=keys.flatMap(k=>T[k].map(x=>x[f]));const mx=Math.max(5,...all)*1.1;
+  const y=v=>H-B-(v/mx)*(H-B-24),cw=(W-L-10)/keys.length;const cols=['#3A7D53','#c08a2a','#2f6f9f','#a5462b'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;background:#fff" role="img" aria-label="${title} by treatment"><text x="${W/2}" y="16" text-anchor="middle" font-size="14" font-weight="700" font-family="Arial">${title}</text>`;
+  const ticks=5;for(let i=0;i<=ticks;i++){const v=Math.round(mx*i/ticks);s+=`<line x1="${L}" x2="${W-10}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="#e3e6e1"/><text x="${L-6}" y="${f1(y(v)+4)}" text-anchor="end" font-size="11" font-family="Arial">${v}</text>`;}
+  keys.forEach((k,i)=>{const cx=L+cw*i+cw/2;s+=`<text x="${f1(cx)}" y="${H-B+18}" text-anchor="middle" font-size="11" font-family="Arial">${lab[k]}</text>`;
+    T[k].forEach((x,j)=>{const jit=((j*37)%21-10)*cw/60;s+=`<circle cx="${f1(cx+jit)}" cy="${f1(y(x[f]))}" r="5" fill="${cols[i]}" fill-opacity=".75" stroke="#fff"/>`;});
+    if(T[k].length){const m=T[k].reduce((a,x)=>a+x[f],0)/T[k].length;s+=`<line x1="${f1(cx-cw*.3)}" x2="${f1(cx+cw*.3)}" y1="${f1(y(m))}" y2="${f1(y(m))}" stroke="#111" stroke-width="3"/>`;}});
+  return s+'</svg>';}
+
+/* ---------- global wiring ---------- */
+if(/[?&#]instructor\b/.test(location.search+location.hash))document.getElementById('instrWrap').hidden=false;
+document.getElementById('instrBtn').onclick=()=>{view='instructor';render();window.scrollTo(0,0);};
+twoStep(document.getElementById('resetBtn'),'Click again to erase all progress',()=>{S=fresh();save();view='student';sel.clear();render();});
+render();
+</script>
+</body>
+</html>
