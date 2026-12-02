@@ -41,7 +41,7 @@
 
 <section aria-labelledby="p1-h">
   <h2 id="p1-h">Part 1: Roll the dice</h2>
-  <div class="note"><p>Roll two dice and add them. A total of <strong>10 or more is an extreme event</strong>. A loaded die has a second 6 in place of its 1 (faces 2, 3, 4, 5, 6, 6). Roll 20 times with each set of dice.</p></div>
+  <div class="note"><p>Roll two dice and add them. A total of <strong>10 or more is an extreme event</strong>. A loaded die has a second 6 in place of its 1 (faces 2, 3, 4, 5, 6, 6). After each roll, decide whether it was an extreme event before you roll again. Roll 20 times with each set of dice.</p></div>
   <div class="row">
     <label for="set">Dice</label>
     <select id="set">
@@ -49,8 +49,12 @@
       <option value="1">One fair die and one loaded die</option>
       <option value="2">Two loaded dice</option>
     </select>
-    <button type="button" id="roll">Roll once</button>
-    <button type="button" id="roll5" class="secondary">Roll 5 times</button>
+    <button type="button" id="roll">Roll the dice</button>
+  </div>
+  <div class="row" id="judge" hidden>
+    <span id="judgeq"></span>
+    <button type="button" id="isX" class="secondary">Extreme</button>
+    <button type="button" id="notX" class="secondary">Not extreme</button>
   </div>
   <div id="said" role="status" aria-live="polite"></div>
   <div class="table-wrap"><table id="counts"></table></div>
@@ -59,7 +63,8 @@
   </div>
   <h3>Then: 10,000 rolls</h3>
   <p>Twenty rolls depend on luck. Run 10,000 rolls of each set to see the long-run pattern.</p>
-  <button type="button" id="many" class="secondary">Roll 10,000 times with each set</button>
+  <p id="manylock">Finish all 60 of your own rolls first.</p>
+  <button type="button" id="many" class="secondary" disabled>Roll 10,000 times with each set</button>
   <div id="manyout" role="status" aria-live="polite"></div>
 </section>
 
@@ -140,16 +145,32 @@
   var $ = function (id) { return document.getElementById(id); };
   var seed = Math.floor(Math.random() * 2176782335), seqs = [0, 1, 2].map(function (s) { return rolls(seed, s); }), n = [0, 0, 0], county = null, many = null;
   $('counts').innerHTML = countTable(seqs, n, 'Your rolls');
-  function rollN(k) {
-    var s = +$('set').value, msg = [];
-    for (var i = 0; i < k && n[s] < PER; i++) { var p = seqs[s][n[s]++], t = p[0] + p[1]; msg.push(p[0] + ' + ' + p[1] + ' = ' + t + (t >= 10 ? ' (extreme)' : '')); }
-    $('said').textContent = msg.length ? LABEL[s] + ': ' + msg.join('; ') + '.' : 'You have finished ' + PER + ' rolls with ' + LABEL[s].toLowerCase() + '. Choose another set of dice.';
+  var pending = null, misses = 0;
+  function finishedAll() { return n[0] === PER && n[1] === PER && n[2] === PER; }
+  $('set').addEventListener('change', function () { if (!pending) $('said').textContent = ''; });
+  $('roll').addEventListener('click', function () {
+    if (pending) return;
+    var s = +$('set').value;
+    if (n[s] >= PER) { $('said').textContent = 'You have finished ' + PER + ' rolls with ' + LABEL[s].toLowerCase() + '. Choose another set of dice.'; return; }
+    var p = seqs[s][n[s]];
+    pending = { s: s, p: p };
+    $('roll').disabled = true; $('set').disabled = true;
+    $('judgeq').textContent = LABEL[s] + ': you rolled ' + p[0] + ' and ' + p[1] + '. Was that an extreme event?';
+    $('judge').hidden = false; $('said').textContent = $('judgeq').textContent; $('isX').focus();
+  });
+  function judge(saysX) {
+    if (!pending) return;
+    var t = pending.p[0] + pending.p[1], isX = t >= 10;
+    if (saysX !== isX) { misses++; $('said').textContent = 'Check again: add the two dice. Is the total 10 or more?'; return; }
+    var s = pending.s; n[s]++; pending = null;
+    $('judge').hidden = true; $('roll').disabled = false; $('set').disabled = false;
+    $('said').textContent = 'Right: ' + t + (isX ? ' is an extreme event.' : ' is not extreme.') + ' Roll ' + n[s] + ' of ' + PER + ' with ' + LABEL[s].toLowerCase() + ' recorded.';
     $('counts').innerHTML = countTable(seqs, n, 'Your rolls');
-    if (n[0] === PER && n[1] === PER && n[2] === PER) { $('p1done').hidden = false; $('code').textContent = makeCode(seed); }
-    update();
+    if (finishedAll()) { $('p1done').hidden = false; $('code').textContent = makeCode(seed); $('many').disabled = false; $('manylock').textContent = 'All 60 rolls done. Run the comparison.'; }
+    update(); $('roll').focus();
   }
-  $('roll').addEventListener('click', function () { rollN(1); });
-  $('roll5').addEventListener('click', function () { rollN(5); });
+  $('isX').addEventListener('click', function () { judge(true); });
+  $('notX').addEventListener('click', function () { judge(false); });
 
   $('many').addEventListener('click', function () {
     var r = rng(Math.floor(Math.random() * 4294967295)), res = [];

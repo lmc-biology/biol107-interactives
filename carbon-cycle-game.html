@@ -21,6 +21,9 @@
   .card { border: 2px solid var(--ink); border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
   .card ol { padding-left: 1.6em; margin: 0.4em 0; }
   .card li { padding: 2px 6px; }
+  .card li.rolled { background: #fff4cc; outline: 2px solid var(--ink); font-weight: 700; }
+  .moves { display: flex; flex-wrap: wrap; gap: 8px; }
+  .moves button { background: #ffffff; color: var(--accent); }
   .die { font-size: 2.2rem; font-weight: 700; display: inline-block; min-width: 1.6em; text-align: center; border: 2px solid var(--ink); border-radius: 8px; }
   .table-wrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
@@ -40,7 +43,7 @@
 <h1>Carbon Cycle Game</h1>
 <p>You are a carbon atom. Each roll of the die moves you along a flux (photosynthesis, respiration, burning, burial, and more) to a new reservoir, or keeps you where you are. Play Round 1 (the carbon cycle before the Industrial Revolution, about 250 years ago), then Round 2 (the modern carbon cycle). Then compare 1,000 atoms in each round.</p>
 <div class="note">
-  <p><strong>What to record.</strong> The game keeps your path for you. After each round, copy your results into the quiz and draw your journey as a map on paper or on screen. Each round has 10 rolls.</p>
+  <p><strong>How to play.</strong> Roll the die. The card for your reservoir appears with your roll highlighted. Read it, then choose where you move, the way you would walk to the next station in class. Each round has 10 rolls. The game keeps a log of your path; afterward, copy it into the quiz and draw your journey as a map.</p>
 </div>
 
 <section aria-labelledby="pick-h">
@@ -54,12 +57,16 @@
 <section id="game" hidden aria-labelledby="game-h">
   <h2 id="game-h">Round</h2>
   <p id="where"></p>
-  <div id="card" class="card"></div>
   <div class="row">
     <button type="button" id="roll">Roll the die</button>
     <span>You rolled: <span id="die" class="die" aria-hidden="true">?</span></span>
     <span id="rollsLeft"></span>
   </div>
+  <div id="card" class="card" hidden></div>
+  <fieldset id="movebox" hidden>
+    <legend>Where do you go next?</legend>
+    <div class="moves" id="moves"></div>
+  </fieldset>
   <div id="said" role="status" aria-live="polite"></div>
   <div class="table-wrap"><table id="path"></table></div>
 </section>
@@ -76,8 +83,9 @@
 
 <section aria-labelledby="many-h">
   <h2 id="many-h">After both rounds: 1,000 atoms</h2>
+  <p id="manylock">Finish Round 1 and Round 2 first.</p>
   <p>One atom's path depends on luck. To see the pattern, run 1,000 atoms for 10 rolls in each round, starting in random reservoirs, and compare where they end up.</p>
-  <button type="button" id="many" class="secondary">Run 1,000 atoms in each round</button>
+  <button type="button" id="many" class="secondary" disabled>Run 1,000 atoms in each round</button>
   <div id="manyout" role="status" aria-live="polite"></div>
 </section>
 
@@ -186,41 +194,61 @@
     return t.trim();
   }
 
-  var $ = function (id) { return document.getElementById(id); }, cur = null;
-  function showCard() {
-    var at = cur.n === 0 ? cur.steps[0].from : cur.steps[cur.n - 1].to;
-    $('where').innerHTML = 'You are in: <strong>' + at + '</strong>.' + (cur.n < ROLLS ? ' Roll to see which of these happens next.' : '');
-    var h = '<h3>' + at + ' card</h3><ol>';
-    RULES[cur.round][at].forEach(function (cd) { h += '<li>' + esc(cd.text) + ' <em>Go to ' + cd.to + '.</em></li>'; });
-    $('card').innerHTML = h + '</ol>';
+  var $ = function (id) { return document.getElementById(id); }, cur = null, finished = {};
+  RES.forEach(function (x) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.setAttribute('data-res', x);
+    b.addEventListener('click', function () { move(x); });
+    $('moves').appendChild(b);
+  });
+  function here() { return cur.n === 0 ? cur.steps[0].from : cur.steps[cur.n - 1].to; }
+  function prompt() {
+    $('where').innerHTML = 'You are in: <strong>' + here() + '</strong>.' + (cur.n < ROLLS ? ' Roll the die to see what happens to you next.' : '');
     $('rollsLeft').textContent = (ROLLS - cur.n) + ' rolls left';
+    $('roll').disabled = cur.n >= ROLLS;
   }
   function start(round) {
     var seed = Math.floor(Math.random() * 2176782335);
-    cur = { round: round, seed: seed, steps: play(round, seed), n: 0 };
-    $('game').hidden = false; $('done').hidden = true; $('roll').disabled = false; $('die').textContent = '?'; $('said').textContent = ''; $('path').innerHTML = '';
+    cur = { round: round, seed: seed, steps: play(round, seed), n: 0, rolled: false, misses: 0 };
+    $('game').hidden = false; $('done').hidden = true; $('card').hidden = true; $('movebox').hidden = true;
+    $('die').textContent = '?'; $('path').innerHTML = '';
     $('game-h').textContent = NAMES[round];
-    showCard();
+    prompt();
     $('said').textContent = NAMES[round] + ' started. You begin in ' + cur.steps[0].from + '.';
     $('game-h').setAttribute('tabindex', '-1'); $('game-h').focus();
   }
   $('r1').addEventListener('click', function () { start(1); });
   $('r2').addEventListener('click', function () { start(2); });
   $('roll').addEventListener('click', function () {
-    if (!cur || cur.n >= ROLLS) return;
-    var s = cur.steps[cur.n]; cur.n++;
-    $('die').textContent = s.roll;
-    $('said').textContent = 'You rolled ' + s.roll + '. ' + s.text + ' ' + (s.to === s.from ? 'You stay in ' + s.to + '.' : 'You move to ' + s.to + '.');
+    if (!cur || cur.n >= ROLLS || cur.rolled) return;
+    var s = cur.steps[cur.n], at = here(); cur.rolled = true;
+    $('die').textContent = s.roll; $('roll').disabled = true;
+    var h = '<h3>' + at + ' card</h3><ol>';
+    RULES[cur.round][at].forEach(function (cd, i) {
+      var hit = i + 1 === s.roll;
+      h += '<li' + (hit ? ' class="rolled"' : '') + '>' + esc(cd.text) + ' <em>Go to ' + cd.to + '.</em>' + (hit ? ' (your roll)' : '') + '</li>';
+    });
+    $('card').innerHTML = h + '</ol>'; $('card').hidden = false; $('movebox').hidden = false;
+    $('said').textContent = 'You rolled ' + s.roll + '. Read number ' + s.roll + ' on the ' + at + ' card, then choose where you go.';
+  });
+  function move(x) {
+    if (!cur || !cur.rolled) return;
+    var s = cur.steps[cur.n];
+    if (x !== s.to) { cur.misses++; $('said').textContent = 'Not quite. Read number ' + s.roll + ' on the card again. If it says to stay, choose the reservoir you are already in.'; return; }
+    cur.n++; cur.rolled = false;
+    $('card').hidden = true; $('movebox').hidden = true;
+    $('said').textContent = s.to === s.from ? 'You stay in ' + s.to + '.' : 'You move to ' + s.to + '.';
     $('path').innerHTML = pathTable(cur.steps, cur.n, 'Your path so far');
-    showCard();
+    prompt();
     if (cur.n >= ROLLS) {
-      $('roll').disabled = true;
+      finished[cur.round] = true;
       $('done').hidden = false; $('code').textContent = code(cur.round, cur.seed);
       $('tally').innerHTML = tallyTable(cur.steps);
       $('copytext').value = text(cur.round, cur.seed, cur.steps);
       $('done-h').textContent = NAMES[cur.round] + ' finished';
-    }
-  });
+      if (finished[1] && finished[2]) { $('many').disabled = false; $('manylock').textContent = 'Both rounds done. Run the comparison.'; }
+      $('done-h').setAttribute('tabindex', '-1'); $('done-h').focus();
+    } else { $('roll').focus(); }
+  }
   $('copy').addEventListener('click', function () {
     var t = $('copytext'); t.focus(); t.select(); var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) {}
