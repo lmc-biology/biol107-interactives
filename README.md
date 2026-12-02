@@ -1,2 +1,9 @@
-# biol107-interactives
-BIOL 107 Interactives
+# BIOL 107 Interactives
+
+Accessible, self-contained HTML activities for BIOL 107 (Lake Michigan College), served with GitHub Pages and linked from the course's Canvas quizzes.
+
+- `dice-on-disaster.html`: Rolling the Dice on Disaster (fair vs. loaded dice, plus NOAA county data the student pastes in)
+- `carbon-cycle-game.html`: Carbon Cycle Game (Round 1 pre-industrial, Round 2 modern, 1,000-atom comparison); based on a colleague's Scratch version
+- `flu-drift-simulator.html`: Flu Drift Simulator (vaccine strain choice over six seasons, antigenic drift and shift)
+
+Each page gives students a run code; paste it into the page's instructor box to replay a student's run. No data leaves the browser. To edit, change the HTML file and commit; Pages republishes in about a minute.

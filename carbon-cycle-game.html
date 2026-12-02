@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Cycle Game</title>
+<style>
+  :root { --ink: #1a1a1a; --accent: #0b5394; --line: #8a8a8a; --soft: #eef3f8; --hi: #fff4cc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: var(--ink); font: 17px/1.55 Arial, Helvetica, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 0.4em 0; }
+  h2 { font-size: 1.3rem; margin-top: 1.6em; }
+  h3 { font-size: 1.1rem; margin: 0.6em 0; }
+  .note { background: var(--soft); border-left: 5px solid var(--accent); padding: 10px 14px; }
+  button { font: inherit; background: var(--accent); color: #ffffff; border: 2px solid var(--accent); border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button.secondary { background: #ffffff; color: var(--accent); }
+  button:disabled { background: #d9d9d9; border-color: #8a8a8a; color: #3a3a3a; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .card { border: 2px solid var(--ink); border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
+  .card ol { padding-left: 1.6em; margin: 0.4em 0; }
+  .card li { padding: 2px 6px; }
+  .die { font-size: 2.2rem; font-weight: 700; display: inline-block; min-width: 1.6em; text-align: center; border: 2px solid var(--ink); border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+  caption { text-align: left; font-weight: 700; padding: 4px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  td.num { text-align: right; }
+  textarea { width: 100%; font: 15px/1.4 "Courier New", monospace; }
+  .code { font-family: "Courier New", monospace; font-size: 1.3rem; font-weight: 700; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; }
+  legend { font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<h1>Carbon Cycle Game</h1>
+<p>You are a carbon atom. Each roll of the die moves you along a flux (photosynthesis, respiration, burning, burial, and more) to a new reservoir, or keeps you where you are. Play Round 1 (the carbon cycle before the Industrial Revolution, about 250 years ago), then Round 2 (the modern carbon cycle). Then compare 1,000 atoms in each round.</p>
+<div class="note">
+  <p><strong>What to record.</strong> The game keeps your path for you. After each round, copy your results into the quiz and draw your journey as a map on paper or on screen. Each round has 10 rolls.</p>
+</div>
+
+<section aria-labelledby="pick-h">
+  <h2 id="pick-h">Choose a round</h2>
+  <div class="row">
+    <button type="button" id="r1">Start Round 1: pre-industrial</button>
+    <button type="button" id="r2">Start Round 2: modern</button>
+  </div>
+</section>
+
+<section id="game" hidden aria-labelledby="game-h">
+  <h2 id="game-h">Round</h2>
+  <p id="where"></p>
+  <div id="card" class="card"></div>
+  <div class="row">
+    <button type="button" id="roll">Roll the die</button>
+    <span>You rolled: <span id="die" class="die" aria-hidden="true">?</span></span>
+    <span id="rollsLeft"></span>
+  </div>
+  <div id="said" role="status" aria-live="polite"></div>
+  <div class="table-wrap"><table id="path"></table></div>
+</section>
+
+<section id="done" hidden aria-labelledby="done-h">
+  <h2 id="done-h">Round finished</h2>
+  <p>Your run code for this round: <span id="code" class="code"></span></p>
+  <div class="table-wrap"><table id="tally"></table></div>
+  <p>Copy the text below into your quiz, then draw your journey as a map: each reservoir you visited, with arrows labeled by the flux that moved you.</p>
+  <label for="copytext" class="sr-only">Your results as text</label>
+  <textarea id="copytext" rows="14" readonly></textarea>
+  <div class="row"><button type="button" id="copy" class="secondary">Copy my results</button> <span id="copied" role="status"></span></div>
+</section>
+
+<section aria-labelledby="many-h">
+  <h2 id="many-h">After both rounds: 1,000 atoms</h2>
+  <p>One atom's path depends on luck. To see the pattern, run 1,000 atoms for 10 rolls in each round, starting in random reservoirs, and compare where they end up.</p>
+  <button type="button" id="many" class="secondary">Run 1,000 atoms in each round</button>
+  <div id="manyout" role="status" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="check-h">
+  <h2 id="check-h">For instructors: check a run code</h2>
+  <div class="row">
+    <label for="checkin">Run code</label>
+    <input id="checkin" type="text" autocomplete="off" spellcheck="false" style="font: inherit; padding: 6px; min-width: 14em;">
+    <button id="checkbtn" type="button" class="secondary">Replay</button>
+  </div>
+  <div id="checkout" role="status" aria-live="polite"></div>
+</section>
+
+<p><small>Based on a classroom carbon cycle dice game and an online Scratch version made by a Lake Michigan College biology colleague. Reworked for screen readers and keyboards, with a path log and Round 2 changes.</small></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var ROLLS = 10;
+  var A = 'Atmosphere', OS = 'Ocean Surface', MB = 'Marine Biosphere', DO = 'Deep Ocean', RK = 'Rocks', TP = 'Terrestrial Plants', SO = 'Soil', FF = 'Fossil Fuels';
+  var RES = [A, TP, SO, OS, MB, DO, RK, FF];
+  function c(text, to) { return { text: text, to: to }; }
+  var R1 = {};
+  R1[A] = [c('You are taken in by a land plant during photosynthesis.', TP), c('You are taken in by a land plant during photosynthesis.', TP),
+    c('You diffuse into the surface of the ocean.', OS), c('You diffuse into the surface of the ocean.', OS),
+    c('You are taken in by a coccolithophore (a phytoplankton) during photosynthesis near the ocean surface.', MB), c('You are taken in by blue-green algae during photosynthesis near the ocean surface.', MB)];
+  R1[OS] = [c('A phytoplankton takes you in through photosynthesis, and krill eat the phytoplankton.', MB), c('A phytoplankton takes you in through photosynthesis, and a shrimp eats the phytoplankton.', MB),
+    c('A clam absorbs you and builds you into its shell.', MB), c('A coral polyp absorbs you.', MB),
+    c('The sun warms the ocean water, and you diffuse back into the air.', A), c('The sun warms the ocean water, and you diffuse back into the air.', A)];
+  R1[MB] = [c('The organism you are part of dies and sinks to the bottom of the ocean.', DO), c('The organism you are part of dies and sinks to the bottom of the ocean.', DO),
+    c('The organism washes up on shore and dies. As it decomposes, you diffuse into the air.', A), c('The organism dies in shallow water. As it decomposes, you diffuse into the air.', A),
+    c('The organism respires you back into the water.', OS), c('The organism respires you back into the water.', OS)];
+  R1[DO] = [c('Deep ocean currents carry you along, and upwelling brings you to the surface.', OS), c('Deep ocean currents carry you along, and upwelling brings you to the surface.', OS),
+    c('You are buried in sediments and stay there for millions of years as rock.', RK), c('You are buried in sediments and stay there for millions of years as rock.', RK),
+    c('You are buried in sediments and stay there for millions of years as rock.', RK), c('You are buried in sediments and stay there for millions of years as rock.', RK)];
+  R1[RK] = [c('Your rock is pulled down at a plate boundary, melts, and erupts from a volcano.', A), c('Your rock is uplifted and eroded, and you are released into the air.', A),
+    c('Your rock is heated and squeezed into marble. Stay in Rocks.', RK), c('Your rock is heated and squeezed into marble. Stay in Rocks.', RK),
+    c('Your rock is buried deeper. Stay in Rocks.', RK), c('Your rock is buried deeper. Stay in Rocks.', RK)];
+  R1[TP] = [c('The plant respires you back into the air.', A), c('The plant burns in a forest fire.', A),
+    c('An herbivore eats the plant and respires you into the air.', A), c('The plant dies and begins to decompose.', SO),
+    c('The plant dies and begins to decompose.', SO), c('The plant falls into a swamp and is buried by mud. Over millions of years you become coal.', FF)];
+  R1[SO] = [c('You dissolve into groundwater and are deposited in the cracks of a rock.', RK), c('You dissolve into groundwater, flow into a stream, and reach the ocean.', OS),
+    c('A fungus absorbs you and respires you into the air.', A), c('A bacterium absorbs you and respires you into the air.', A),
+    c('The molecule you are part of is oxidized, and you diffuse into the air.', A), c('The molecule you are part of is oxidized, and you diffuse into the air.', A)];
+  R1[FF] = [c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF), c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF),
+    c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF), c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF),
+    c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF), c('Rocks holding the fossil fuel are uplifted and exposed. You are oxidized and released into the air.', A)];
+
+  var R2 = JSON.parse(JSON.stringify(R1));
+  R2[A] = [c('You are taken in by a land plant during photosynthesis.', TP), c('There is now far more CO2 in the air than plants and oceans can take up. Stay in the Atmosphere.', A),
+    c('You diffuse into the surface of the ocean.', OS), c('You diffuse into the surface of the ocean.', OS),
+    c('You are taken in by a phytoplankton during photosynthesis near the ocean surface.', MB), c('There is now far more CO2 in the air than plants and oceans can take up. Stay in the Atmosphere.', A)];
+  R2[OS] = [c('A phytoplankton takes you in through photosynthesis, and krill eat the phytoplankton.', MB), c('You react with water to form carbonic acid, making the ocean more acidic. Stay in Ocean Surface.', OS),
+    c('A clam absorbs you, but the more acidic water makes it harder to build its shell.', MB), c('You react with water to form carbonic acid, making the ocean more acidic. Stay in Ocean Surface.', OS),
+    c('The warmer ocean holds less gas, and you diffuse back into the air.', A), c('The warmer ocean holds less gas, and you diffuse back into the air.', A)];
+  R2[TP] = [c('The plant respires you back into the air.', A), c('The plant burns in a forest fire.', A),
+    c('An herbivore eats the plant and respires you into the air.', A), c('A person eats the plant and respires you into the air.', A),
+    c('The plant is cleared for farmland or building and burned.', A), c('The plant dies and begins to decompose.', SO)];
+  R2[SO] = [c('You dissolve into groundwater and are deposited in the cracks of a rock.', RK), c('You dissolve into groundwater, flow down the St. Joseph River into Lake Michigan, and eventually reach the ocean.', OS),
+    c('A fungus absorbs you and respires you into the air.', A), c('A field is plowed. The soil is exposed, and you are oxidized into the air.', A),
+    c('The soil erodes. The molecule you are part of is oxidized, and you diffuse into the air.', A), c('The soil erodes. The molecule you are part of is oxidized, and you diffuse into the air.', A)];
+  R2[FF] = [c('Your coal, oil, or gas is extracted and burned for energy.', A), c('Your coal, oil, or gas is extracted and burned for energy.', A),
+    c('Your coal, oil, or gas is extracted and burned for energy.', A), c('Your coal, oil, or gas is extracted and burned for energy.', A),
+    c('Rocks holding the fossil fuel are uplifted and exposed. You are oxidized and released into the air.', A), c('The fossil fuel you are part of stays buried. Stay in Fossil Fuels.', FF)];
+  var RULES = { 1: R1, 2: R2 }, NAMES = { 1: 'Round 1: pre-industrial carbon cycle', 2: 'Round 2: modern carbon cycle' };
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0; var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function play(round, seed) {
+    var r = rng(seed), at = RES[Math.floor(r() * RES.length)], steps = [];
+    for (var i = 0; i < ROLLS; i++) {
+      var d = 1 + Math.floor(r() * 6), card = RULES[round][at][d - 1];
+      steps.push({ from: at, roll: d, text: card.text, to: card.to }); at = card.to;
+    }
+    return steps;
+  }
+  function check(body) { var s = 0; for (var i = 0; i < body.length; i++) s = (s * 31 + body.charCodeAt(i)) % 26; return String.fromCharCode(65 + s); }
+  function code(round, seed) { var b = 'R' + round + '-' + ('000000' + seed.toString(36)).slice(-6).toUpperCase(); return b + '-' + check(b); }
+  function parse(s) {
+    var m = /^(R[12]-[0-9A-Z]{6})-([A-Z])$/.exec(s.trim().toUpperCase());
+    if (!m || check(m[1]) !== m[2]) return null;
+    return { round: +m[1][1], seed: parseInt(m[1].slice(3), 36) };
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  function pathTable(steps, n, cap) {
+    var h = '<caption>' + esc(cap) + '</caption><thead><tr><th scope="col">Roll</th><th scope="col">Starting reservoir</th><th scope="col">Die</th><th scope="col">Flux: what happened</th><th scope="col">Ending reservoir</th></tr></thead><tbody>';
+    for (var i = 0; i < n; i++) { var s = steps[i]; h += '<tr><th scope="row">' + (i + 1) + '</th><td>' + s.from + '</td><td>' + s.roll + '</td><td>' + esc(s.text) + '</td><td>' + s.to + (s.to === s.from ? ' (stayed)' : '') + '</td></tr>'; }
+    return h + '</tbody>';
+  }
+  function tallyTable(steps) {
+    var t = {}; RES.forEach(function (x) { t[x] = 0; }); steps.forEach(function (s) { t[s.to]++; });
+    var h = '<caption>Rolls that ended in each reservoir</caption><thead><tr><th scope="col">Reservoir</th><th scope="col">Rolls ending there</th></tr></thead><tbody>';
+    RES.forEach(function (x) { h += '<tr><th scope="row">' + x + '</th><td class="num">' + t[x] + '</td></tr>'; });
+    return h + '</tbody>';
+  }
+  function text(round, seed, steps) {
+    var t = 'Carbon Cycle Game, ' + NAMES[round] + '. Run code: ' + code(round, seed) + '\n';
+    steps.forEach(function (s, i) { t += (i + 1) + '. ' + s.from + ', rolled ' + s.roll + ': ' + s.text + ' -> ' + s.to + '\n'; });
+    return t.trim();
+  }
+
+  var $ = function (id) { return document.getElementById(id); }, cur = null;
+  function showCard() {
+    var at = cur.n === 0 ? cur.steps[0].from : cur.steps[cur.n - 1].to;
+    $('where').innerHTML = 'You are in: <strong>' + at + '</strong>.' + (cur.n < ROLLS ? ' Roll to see which of these happens next.' : '');
+    var h = '<h3>' + at + ' card</h3><ol>';
+    RULES[cur.round][at].forEach(function (cd) { h += '<li>' + esc(cd.text) + ' <em>Go to ' + cd.to + '.</em></li>'; });
+    $('card').innerHTML = h + '</ol>';
+    $('rollsLeft').textContent = (ROLLS - cur.n) + ' rolls left';
+  }
+  function start(round) {
+    var seed = Math.floor(Math.random() * 2176782335);
+    cur = { round: round, seed: seed, steps: play(round, seed), n: 0 };
+    $('game').hidden = false; $('done').hidden = true; $('roll').disabled = false; $('die').textContent = '?'; $('said').textContent = ''; $('path').innerHTML = '';
+    $('game-h').textContent = NAMES[round];
+    showCard();
+    $('said').textContent = NAMES[round] + ' started. You begin in ' + cur.steps[0].from + '.';
+    $('game-h').setAttribute('tabindex', '-1'); $('game-h').focus();
+  }
+  $('r1').addEventListener('click', function () { start(1); });
+  $('r2').addEventListener('click', function () { start(2); });
+  $('roll').addEventListener('click', function () {
+    if (!cur || cur.n >= ROLLS) return;
+    var s = cur.steps[cur.n]; cur.n++;
+    $('die').textContent = s.roll;
+    $('said').textContent = 'You rolled ' + s.roll + '. ' + s.text + ' ' + (s.to === s.from ? 'You stay in ' + s.to + '.' : 'You move to ' + s.to + '.');
+    $('path').innerHTML = pathTable(cur.steps, cur.n, 'Your path so far');
+    showCard();
+    if (cur.n >= ROLLS) {
+      $('roll').disabled = true;
+      $('done').hidden = false; $('code').textContent = code(cur.round, cur.seed);
+      $('tally').innerHTML = tallyTable(cur.steps);
+      $('copytext').value = text(cur.round, cur.seed, cur.steps);
+      $('done-h').textContent = NAMES[cur.round] + ' finished';
+    }
+  });
+  $('copy').addEventListener('click', function () {
+    var t = $('copytext'); t.focus(); t.select(); var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(function () { $('copied').textContent = 'Copied.'; }, function () { $('copied').textContent = ok ? 'Copied.' : 'Select the text and copy it yourself.'; });
+    else $('copied').textContent = ok ? 'Copied.' : 'Select the text and copy it yourself.';
+  });
+  $('many').addEventListener('click', function () {
+    var seed = Math.floor(Math.random() * 2176782335), out = {}, r = rng(seed);
+    [1, 2].forEach(function (round) {
+      var t = {}; RES.forEach(function (x) { t[x] = 0; });
+      for (var k = 0; k < 1000; k++) {
+        var at = RES[Math.floor(r() * RES.length)];
+        for (var i = 0; i < ROLLS; i++) at = RULES[round][at][Math.floor(r() * 6)].to;
+        t[at]++;
+      }
+      out[round] = t;
+    });
+    var h = '<div class="table-wrap"><table><caption>Where 1,000 atoms ended after 10 rolls</caption><thead><tr><th scope="col">Reservoir</th><th scope="col">Round 1: pre-industrial</th><th scope="col">Round 2: modern</th><th scope="col">Change</th></tr></thead><tbody>';
+    RES.forEach(function (x) { var d = out[2][x] - out[1][x]; h += '<tr><th scope="row">' + x + '</th><td class="num">' + out[1][x] + '</td><td class="num">' + out[2][x] + '</td><td class="num">' + (d > 0 ? '+' : '') + d + '</td></tr>'; });
+    $('manyout').innerHTML = h + '</tbody></table></div><p>Each run gives slightly different numbers. Run it a few times and look for the pattern.</p>';
+  });
+  $('checkbtn').addEventListener('click', function () {
+    var p = parse($('checkin').value);
+    if (!p) { $('checkout').innerHTML = '<p>That run code is not valid. Check for typing errors.</p>'; return; }
+    var st = play(p.round, p.seed);
+    $('checkout').innerHTML = '<div class="table-wrap"><table>' + pathTable(st, ROLLS, 'Replay of ' + code(p.round, p.seed) + ', ' + NAMES[p.round]) + '</table></div>';
+  });
+})();
+</script>
+</body>
+</html>
