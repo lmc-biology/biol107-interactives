@@ -568,7 +568,17 @@ function pool(txt){const re=/LB2-K(\d{2})-([AB])-C(\d{2})\.(\d{3})\.(\d{2})-W(\d
    <p style="font-size:13px;color:var(--mut)">Change = warmed bag minus control bag for each student, averaged. Percent = change in the class means.</p>`;
   out.innerHTML=`<p><b>${n}</b> valid code${n===1?'':'s'}${bad?`; <span style="color:var(--warn)">${bad} code${bad===1?'':'s'} failed the check (mistyped or edited)</span>`:''}.</p>${low.length?`<div class="warnbox" style="margin-bottom:10px"><b>Low recovery (under 50% of organisms found in a bag):</b> ${low.join('; ')}. Their data still count as real samples; consider a follow-up.</div>`:''}${tbl}${eff}
    <div class="row" style="align-items:flex-start;margin-top:12px">${dotPlot(T,'m','Morphotypes per bag',lab)}${dotPlot(T,'i','Individuals per bag',lab)}</div>
-   <p style="font-size:13px;color:var(--mut)">Each dot is one student's bag; the dark bar is the mean. Project this for the variation discussion.</p>`;}
+   <p style="font-size:13px;color:var(--mut)">Each dot is one student's bag; the dark bar is the mean. Project this for the variation discussion.</p>
+   <div class="row" style="margin-top:10px"><button class="btn" id="copyTblBtn">Copy tables for Canvas</button><span id="copyMsg" role="status" style="margin-left:8px"></span></div>`;
+  document.getElementById('copyTblBtn').onclick=()=>copyForCanvas(tbl,eff.replace(/<h3>[^<]*<\/h3>/,'').replace(/<p[\s\S]*$/,''));}
+function canvasTable(h,cap){const TH='style="padding: 6px; border: 1px solid #6b6b6b; background-color: #003057; color: #ffffff; text-align: left;"',RH='style="padding: 6px; border: 1px solid #6b6b6b; text-align: left; font-weight: normal;"',TD='style="padding: 6px; border: 1px solid #6b6b6b; text-align: left;"';
+  let first=true;return h.replace('<table class="data">',`<table style="border-collapse: collapse; margin: 8px 0;"><caption style="text-align: left; padding-bottom: 6px;"><strong>${cap}</strong></caption>`)
+   .replace(/<tr>([\s\S]*?)<\/tr>/g,(m,row)=>{if(first){first=false;return '<thead><tr>'+row.replace(/<th>/g,`<th scope="col" ${TH}>`)+'</tr></thead><tbody>';}return '<tr>'+row.replace(/<th>/g,`<th scope="row" ${RH}>`).replace(/<td>/g,`<td ${TD}>`)+'</tr>';})
+   .replace('</table>','</tbody></table>');}
+function copyForCanvas(tbl,eff){const html=canvasTable(tbl,'Class results')+canvasTable(eff,'Effect of warming at each site');const msg=document.getElementById('copyMsg');
+  const done=()=>msg.textContent='Copied. Paste into the Leaf-Litter Lab Class Results page in Canvas.';
+  try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([html],{type:'text/plain'})})]).then(done,()=>{navigator.clipboard.writeText(html).then(()=>msg.textContent='Copied as HTML. In Canvas, open the HTML editor and paste.');});}
+  catch(e){navigator.clipboard.writeText(html).then(()=>msg.textContent='Copied as HTML. In Canvas, open the HTML editor and paste.');}}
 function dotPlot(T,f,title,lab){const W=460,H=300,L=44,B=40,keys=Object.keys(T);const all=keys.flatMap(k=>T[k].map(x=>x[f]));const mx=Math.max(5,...all)*1.1;
   const y=v=>H-B-(v/mx)*(H-B-24),cw=(W-L-10)/keys.length;const cols=['#3A7D53','#c08a2a','#2f6f9f','#a5462b'];
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;background:#fff" role="img" aria-label="${title} by treatment"><text x="${W/2}" y="16" text-anchor="middle" font-size="14" font-weight="700" font-family="Arial">${title}</text>`;
