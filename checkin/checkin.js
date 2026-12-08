@@ -57,6 +57,43 @@
       a: '48 units. No. 52% is a total cut by 2030 (a target level), not a cut every year.' }
   ];
 
+  /* Pre-written check-in questions, one per SmartBook objective (filled in by build.py from bank/*.json). */
+  var BANK = [{"lo": "Rank the ecological levels of biological organization.", "q": "Think of yellow perch in Lake Michigan. Which order goes from smallest to largest?", "c": ["organism, community, population, ecosystem", "organism, population, community, ecosystem", "population, organism, ecosystem, community", "organism, population, ecosystem, community"], "ans": "B", "why": "One perch (organism), all perch in the lake (population), all species in the lake (community), the community plus water, light and nutrients (ecosystem)."}, {"lo": "Identify the sources of the four minor greenhouse gases.", "q": "Which gas is matched with a correct source?", "c": ["Nitrous oxide: old refrigerators and spray cans", "CFCs: flooded rice paddies and wetlands", "Methane: cattle and landfills", "Methane: photosynthesis in forest leaves"], "ans": "C", "why": "Methane: cattle, landfills, rice paddies, natural gas leaks. Nitrous oxide: fertilizer and fuel burning. CFCs/fluorinated gases: refrigerants and spray cans. Ozone: forms from car and factory pollution in sunlight."}, {"lo": "List some ways that carbon dioxide is produced.", "q": "Which of these does NOT produce carbon dioxide?", "c": ["Burning gasoline in a car", "Cellular respiration in your cells", "Photosynthesis by algae in Lake Michigan", "Burning natural gas to heat homes in Benton Harbor"], "ans": "C", "why": "Photosynthesis removes CO2. Burning fossil fuels or wood, cellular respiration, decomposition, volcanoes and cement making all release it."}, {"lo": "List greenhouse gases in the atmosphere.", "q": "Which of these is NOT a greenhouse gas?", "c": ["Carbon dioxide (CO2)", "Water vapor (H2O)", "Nitrogen gas (N2)", "Methane (CH4)"], "ans": "C", "why": "N2 is 78% of air but does not trap heat. Greenhouse gases: water vapor, CO2, methane, nitrous oxide, ozone, CFCs."}, {"lo": "Recall the process of the greenhouse effect.", "q": "Put these steps in order:\n   (1) Earth's surface warms and gives off heat (infrared).\n   (2) Sunlight passes through the atmosphere.\n   (3) Greenhouse gases absorb that heat and send some back toward the surface.", "ans": "2, 1, 3", "why": "Sunlight in, surface warms and radiates infrared, greenhouse gases absorb and re-emit part of it back down."}, {"lo": "Distinguish between the terms global warming and climate change.", "q": "Global warming or climate change?\n   (a) Average global temperature is up about 1.2 °C since 1900.\n   (b) Heavier spring rainstorms in southwest Michigan.\n   (c) Less winter ice cover on Lake Michigan.", "ans": "(a) global warming; (b) and (c) climate change", "why": "Global warming is the rise in average temperature. Climate change is the bigger set of shifts that come with it (rain, storms, ice, seasons). (a) is also part of climate change."}, {"lo": "Identify the impacts of the greenhouse effect for Earth and its inhabitants.", "q": "With NO greenhouse effect at all, Earth's average temperature would be about:", "c": ["15 °C (59 °F), about what it is now", "100 °C (212 °F), boiling", "-18 °C (0 °F), frozen", "30 °C (86 °F), tropical"], "ans": "C", "why": "The natural greenhouse effect keeps Earth livable. The problem is the extra (enhanced) effect from gases people add."}, {"lo": "Recall why the greenhouse effect impacts the lower atmosphere and Earth's surface the most.", "q": "Why is greenhouse warming strongest near the ground?", "c": ["Sunlight is strongest at ground level, so the air there heats up faster", "Most greenhouse gases sit low and catch heat the surface gives off", "Upper air has more oxygen, which cools it", "Heat always sinks toward the ground"], "ans": "B", "why": "Greenhouse gases are concentrated in the lower atmosphere, right where the surface radiates heat."}, {"lo": "Define the term climate.", "q": "Which statement describes climate, not weather?", "c": ["It is 34 °F and snowing in Benton Harbor this morning", "A lake-effect storm is coming this weekend", "SW Michigan winters average 27 °F (30-year mean)", "Yesterday was the windiest day this month"], "ans": "C", "why": "Climate is the long-term (about 30 years) average pattern of weather in a place."}, {"lo": "Describe the Earth's biosphere.", "q": "Which are part of the biosphere?\n   (a) Fish in Lake Michigan\n   (b) Soil bacteria in a Berrien County orchard\n   (c) Molten rock deep in Earth's mantle\n   (d) The Moon", "ans": "(a) and (b)", "why": "The biosphere is all life on Earth plus the land, water and air where it lives."}, {"lo": "Define species.", "q": "Which pair belongs to the same species?", "c": ["A horse and a donkey (they make sterile mules)", "A Labrador and a Chihuahua", "A lake trout and a brook trout", "A lion and a tiger"], "ans": "B", "why": "A species is a group that can interbreed and produce fertile offspring. All dogs can; mules are sterile."}, {"lo": "Summarize the evidence that the climate of the planet is changing.", "q": "In 1 minute, list 3 pieces of evidence that Earth's climate is changing.", "ans": "Any 3", "why": "Rising average temperature, warming oceans, rising sea level, shrinking glaciers and Arctic sea ice, less Great Lakes ice cover, earlier springs, species shifting ranges."}, {"lo": "Recall the two characteristics used to define climate.", "q": "Climate is mainly described by long-term averages of which two things?", "c": ["Wind speed and cloud cover", "Temperature and precipitation", "Humidity and air pressure", "Sunrise time and length of the day"], "ans": "B", "why": "Temperature and precipitation, averaged over about 30 years."}, {"lo": "Recall several factors that are either increasing or decreasing to indicate climate change.", "q": "Going up or down?\n   (a) Sea level  (b) Arctic sea ice  (c) Ocean heat  (d) Great Lakes ice cover  (e) Atmospheric CO2", "ans": "(a) up (b) down (c) up (d) down (e) up", "why": "Rising: temperature, sea level, ocean heat, CO2. Falling: sea ice, glaciers, snow and lake ice cover."}, {"lo": "Define heat sink.", "q": "A heat sink is:", "c": ["A gas that makes heat from sunlight inside the atmosphere", "Something that absorbs and stores heat", "A place where heat is destroyed", "The hottest area on a weather map"], "ans": "B", "why": "Oceans and big lakes are heat sinks. Lake Michigan stores heat, which keeps Benton Harbor cooler in spring and warmer in fall."}, {"lo": "Recall that surface temperatures of the ocean are increasing.", "q": "Over the last century, average ocean surface temperature has:", "c": ["Gone up and down with no trend", "Fallen", "Stayed about the same", "Risen"], "ans": "D", "why": "Oceans have absorbed over 90% of the extra heat. Effects: coral bleaching, stronger storms, sea-level rise as water expands."}, {"lo": "Recall that there is a direct relationship between atmospheric carbon dioxide concentration and global temperatures.", "q": "In 800,000 years of ice-core data, when CO2 in the air was higher, global temperature was usually:", "c": ["Lower", "Higher", "Unrelated to CO2", "Exactly the same"], "ans": "B", "why": "Direct relationship: more CO2, higher temperature. CO2 today (about 420 ppm) is far above anything in that record (about 300 ppm max)."}, {"lo": "Explain what causes seasons.", "q": "What causes Earth's seasons?", "c": ["Earth is closer to the Sun during the summer months", "The Sun gives off more energy in summer", "Earth's tilt changes how directly sunlight hits us", "Clouds block more sunlight in winter"], "ans": "C", "why": "Tilt (23.5°). Earth is actually closest to the Sun in early January, during our winter."}];
+  var STOP = { the: 1, and: 1, of: 1, a: 1, an: 1, to: 1, in: 1, for: 1, that: 1, is: 1, are: 1, its: 1, on: 1, or: 1, between: 1, some: 1, ways: 1, terms: 1, term: 1 };
+  function toks(s) { return (s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && !STOP[w]; }); }
+  function findQ(name) {
+    var a = toks(name), best = null, bs = 0;
+    BANK.forEach(function (b) {
+      var t = b._t || (b._t = toks(b.lo)), hit = 0;
+      a.forEach(function (w) { if (t.indexOf(w) > -1) hit++; });
+      var sc = hit / Math.max(a.length, t.length, 1);
+      if (sc > bs) { bs = sc; best = b; }
+    });
+    return bs >= 0.7 ? best : null;
+  }
+  /* Deterministic shuffle so the right answer lands in different letters. */
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function shuffled(b) {
+    var idx = b.c.map(function (_, i) { return i; }), h = hash(b.lo);
+    for (var i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; var j = h % (i + 1), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    var right = 'ABCD'.indexOf(b.ans);
+    return { opts: idx.map(function (k) { return b.c[k]; }), ans: 'ABCD'.charAt(idx.indexOf(right)) };
+  }
+  /* Fallback when an objective is not in the bank: turn the objective into a no-notes prompt. */
+  function fallback(name) {
+    var s = name.replace(/\.\s*$/, ''), m = s.match(/^(\w+)\s+(.*)$/), v = m ? m[1].toLowerCase() : '', rest = m ? m[2] : s;
+    var q = { define: 'In one sentence, define ' + rest + '. Then give one example.',
+      list: 'In 1 minute, list ' + rest + '.',
+      identify: 'Identify ' + rest + '. Write as many as you can in 1 minute.',
+      recall: 'From memory: ' + s + '.',
+      describe: 'In two sentences, describe ' + rest + '.',
+      explain: 'In two sentences, explain ' + rest + '.',
+      summarize: 'In two sentences, summarize ' + rest + '.',
+      distinguish: 'What is the difference ' + (/^between /i.test(rest) ? rest : 'between ' + rest) + '? Give one example of each.',
+      compare: 'Compare ' + rest + '. Give one way they are alike and one way they differ.',
+      rank: 'Put in order: ' + rest + '.' }[v];
+    return q || ('From memory: ' + s + '.');
+  }
   function norm(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -200,7 +237,8 @@
     '<textarea id="ci-text" rows="16" style="width:100%;box-sizing:border-box;font:16px/1.5 Arial,Helvetica,sans-serif;padding:8px;border:1px solid #555"></textarea>' +
     '<div style="margin-top:8px"><button type="button" id="ci-present" style="' + btn + '">Present full screen</button>' +
     '<button type="button" id="ci-copy" style="' + btn + '">Copy text</button>' +
-    '<button type="button" id="ci-dl" style="' + btn + '">Download for class (.html)</button></div>' +
+    '<button type="button" id="ci-dl" style="' + btn + '">Download for class (.html)</button>' +
+    '<button type="button" id="ci-ai" style="' + btn2 + '">Copy AI prompt</button></div>' +
     '<p id="ci-status" role="status" aria-live="polite" style="margin:4px 0;min-height:1.5em"></p>' +
     '<h3 style="margin:16px 0 4px;color:' + C.navy + ';font-size:18px">Faculty notes (not projected)</h3><div id="ci-notes"></div>' +
     '<p style="font-size:14px;color:#444;margin-top:16px">Runs only in this browser. Nothing is sent anywhere, and no student names are read or saved.</p>';
@@ -211,24 +249,30 @@
   function picked() {
     var out = []; box.querySelectorAll('#ci-list input:checked').forEach(function (c) { out.push(ranked[+c.getAttribute('data-i')]); }); return out;
   }
-  function prompt(c) {
-    var s = c.name.replace(/\.\s*$/, '');
-    var line = s + '.';
-    if (c.over != null && c.over >= 20) line += '\n   Heads up: many of you were confident here and still missed it. Commit to an answer first.';
-    return line;
+  function item(c) {
+    var b = findQ(c.name), text, key;
+    if (b && b.c) {
+      var sh = shuffled(b);
+      text = b.q + '\n' + sh.opts.map(function (o, i) { return '   ' + 'ABCD'.charAt(i) + ') ' + o; }).join('\n');
+      key = sh.ans + '. ' + b.why;
+    } else if (b) { text = b.q; key = b.ans + '. ' + b.why; }
+    else { text = fallback(c.name); key = null; }
+    if (c.over != null && c.over >= 20) text += '\n   Heads up: many of you were confident here and still missed it. Commit to an answer first.';
+    return { text: text, key: key, name: c.name };
   }
   function build() {
-    var w = week(), items = picked(), n = 1, t = 'Check-in (no notes, 15 min)\n\n';
+    var w = week(), items = picked().map(item), n = 1, t = 'Check-in (no notes, 15 min)\n\n';
     if (items.length) {
       t += 'Warm-up: answer on your own (1-2 min each), then compare with a neighbor.\n';
-      items.forEach(function (c) { t += '\n' + (n++) + '. ' + prompt(c) + '\n'; });
+      items.forEach(function (it) { t += '\n' + (n++) + '. ' + it.text + '\n'; });
       t += '\n';
     }
     t += (n) + '. Skill: ' + w.skill + '\n' + w.q + '\n';
     $('ci-text').value = t;
     $('ci-examnote').textContent = w.afterExam ? 'Week after an exam: the plan says use the entry slot for the 1-2 most-missed exam items first.' : '';
-    var notes = '<p style="margin:4px 0"><strong>Skill answer:</strong> ' + esc(w.a) + '</p>';
-    if (items.length) notes += '<p style="margin:4px 0"><strong>Entry items:</strong> click the Preview Sample Question icon in Connect to see the actual SmartBook item for each concept.</p>';
+    var notes = '<p style="margin:4px 0"><strong>Answers</strong></p><ol style="margin:0 0 8px">';
+    items.forEach(function (it) { notes += '<li>' + (it.key ? esc(it.key) : 'No pre-written answer for "' + esc(it.name.replace(/\.\s*$/, '')) + '." Click Preview Sample Question in Connect to see the SmartBook item.') + '</li>'; });
+    notes += '<li>' + esc(w.a) + '</li></ol>';
     if (overconf.length) notes += '<p style="margin:4px 0"><strong>Most overconfident concepts</strong> (wrong with high confidence; prime misconception targets):</p><ul style="margin:0">' +
       overconf.map(function (m) { return '<li>' + esc(m.name) + ': ' + m.over + '%</li>'; }).join('') + '</ul>';
     $('ci-notes').innerHTML = notes;
@@ -246,6 +290,14 @@
     var ta = $('ci-text');
     (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { $('ci-status').textContent = 'Copied.'; },
       function () { ta.select(); document.execCommand('copy'); $('ci-status').textContent = 'Copied.'; });
+  };
+  $('ci-ai').onclick = function () {
+    var ps = picked();
+    var txt = 'You write quick check-in questions for a community college non-majors biology class (BIOL 107, Benton Harbor, Michigan). Students just did a SmartBook pre-work; these learning objectives were the most missed (number = learners with low accuracy):\n' +
+      ps.map(function (c) { return '- ' + c.name + (c.low != null ? ' (' + c.low + ')' : ''); }).join('\n') +
+      '\n\nFor EACH objective, write one multiple-choice question students can answer in about 1 minute with no notes. Rules: 4 choices, exactly one correct; wrong choices target common misconceptions; the correct choice must NOT be the longest; vary which letter is correct; plain intro-level language; use a local example (Lake Michigan, Benton Harbor, southwest Michigan) only where natural; no "all/none of the above". Then give an answer key with a one-sentence explanation for each.';
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { $('ci-status').textContent = 'AI prompt copied. Paste it into Claude or any AI chat.'; },
+      function () { $('ci-text').value = txt; $('ci-text').select(); $('ci-status').textContent = 'Clipboard blocked: the prompt is in the box above, selected. Press Ctrl+C.'; });
   };
   $('ci-dl').onclick = function () {
     var a = document.createElement('a');
