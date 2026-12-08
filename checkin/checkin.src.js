@@ -237,7 +237,8 @@
     '<textarea id="ci-text" rows="16" style="width:100%;box-sizing:border-box;font:16px/1.5 Arial,Helvetica,sans-serif;padding:8px;border:1px solid #555"></textarea>' +
     '<div style="margin-top:8px"><button type="button" id="ci-present" style="' + btn + '">Present full screen</button>' +
     '<button type="button" id="ci-copy" style="' + btn + '">Copy text</button>' +
-    '<button type="button" id="ci-dl" style="' + btn + '">Download for class (.html)</button></div>' +
+    '<button type="button" id="ci-dl" style="' + btn + '">Download for class (.html)</button>' +
+    '<button type="button" id="ci-ai" style="' + btn2 + '">Copy AI prompt</button></div>' +
     '<p id="ci-status" role="status" aria-live="polite" style="margin:4px 0;min-height:1.5em"></p>' +
     '<h3 style="margin:16px 0 4px;color:' + C.navy + ';font-size:18px">Faculty notes (not projected)</h3><div id="ci-notes"></div>' +
     '<p style="font-size:14px;color:#444;margin-top:16px">Runs only in this browser. Nothing is sent anywhere, and no student names are read or saved.</p>';
@@ -289,6 +290,14 @@
     var ta = $('ci-text');
     (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { $('ci-status').textContent = 'Copied.'; },
       function () { ta.select(); document.execCommand('copy'); $('ci-status').textContent = 'Copied.'; });
+  };
+  $('ci-ai').onclick = function () {
+    var ps = picked();
+    var txt = 'You write quick check-in questions for a community college non-majors biology class (BIOL 107, Benton Harbor, Michigan). Students just did a SmartBook pre-work; these learning objectives were the most missed (number = learners with low accuracy):\n' +
+      ps.map(function (c) { return '- ' + c.name + (c.low != null ? ' (' + c.low + ')' : ''); }).join('\n') +
+      '\n\nFor EACH objective, write one multiple-choice question students can answer in about 1 minute with no notes. Rules: 4 choices, exactly one correct; wrong choices target common misconceptions; the correct choice must NOT be the longest; vary which letter is correct; plain intro-level language; use a local example (Lake Michigan, Benton Harbor, southwest Michigan) only where natural; no "all/none of the above". Then give an answer key with a one-sentence explanation for each.';
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { $('ci-status').textContent = 'AI prompt copied. Paste it into Claude or any AI chat.'; },
+      function () { $('ci-text').value = txt; $('ci-text').select(); $('ci-status').textContent = 'Clipboard blocked: the prompt is in the box above, selected. Press Ctrl+C.'; });
   };
   $('ci-dl').onclick = function () {
     var a = document.createElement('a');
