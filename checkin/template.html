@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOL 107 Check-in Builder</title>
+<style>
+  body { margin: 0; background: #ffffff; color: #1b1b1b; font: 17px/1.55 Arial, Helvetica, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  h1, h2 { color: #003057; }
+  a { color: #0b5394; }
+  #drop { border: 3px dashed #003057; border-radius: 8px; padding: 28px 16px; text-align: center; background: #f2f5f8; }
+  #drop.over { background: #dde6ef; }
+  label.pick { display: inline-block; background: #003057; color: #fff; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+  label.pick:focus-within { outline: 3px solid #0b5394; outline-offset: 2px; }
+  #file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .bm { display: inline-block; background: #003057; color: #fff; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-weight: bold; }
+  #msg { min-height: 1.5em; font-weight: bold; }
+  .err { color: #8a1c00; }
+</style>
+</head>
+<body>
+<main>
+<h1>BIOL 107 Check-in Builder</h1>
+<p>Turns a SmartBook pre-work report into a ready-to-project 15-minute check-in: the 2 most-missed concepts plus that week's skill question, with the answer for you.</p>
+<h2>Steps</h2>
+<ol>
+  <li>In Connect, open the SmartBook pre-work assignment. Next to <strong>Edit Assignment</strong>, click the second-to-last icon button (the one before the share icon), then choose <strong>View dashboard</strong>.</li>
+  <li>On the dashboard, under <strong>Challenging Concepts</strong>, click <strong>View more</strong>, then <strong>Download</strong> (top right).</li>
+  <li>Drop that file below (or choose it).</li>
+  <li>Check the week, edit the text if you want, then <strong>Present</strong>, <strong>Copy</strong>, or <strong>Download for class</strong>.</li>
+</ol>
+<div id="drop">
+  <p style="margin-top:0">Drop the Concept Performance file here</p>
+  <label class="pick">Choose file<input type="file" id="file" accept=".csv,text/csv"></label>
+</div>
+<p id="msg" role="status" aria-live="polite"></p>
+<p>The file is read only in this browser. Nothing is uploaded or sent anywhere. The file has no student names.</p>
+
+<h2>Optional: bookmarklet</h2>
+<p>Same tool, run directly on the Connect report page. Its one extra: run it on the <strong>Learners' Metacognition</strong> &gt; View more page too, and it flags concepts students got wrong with high confidence. To install, drag this button to your bookmarks bar:</p>
+<p><a class="bm" href="__BOOKMARKLET__">Check-in Builder</a></p>
+<p>Then, in Connect, open Challenging Concepts &gt; View more and click the bookmark.</p>
+</main>
+<script>
+(function () {
+  var drop = document.getElementById('drop'), file = document.getElementById('file'), msg = document.getElementById('msg');
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false;
+    text = text.replace(/^﻿/, '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(f); f = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += ch;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function (r) { return r.join('').trim(); });
+  }
+  function handle(f) {
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = parseCSV(r.result), h = (rows[0] || []).map(function (x) { return x.toLowerCase(); });
+      var ci = h.findIndex(function (x) { return /concept|objective/.test(x); });
+      var ni = h.findIndex(function (x) { return /learner|number|count/.test(x); });
+      if (ci < 0 || ni < 0) { msg.className = 'err'; msg.textContent = 'That file does not look like the Concept Performance download. Use Challenging Concepts > View more > Download.'; return; }
+      var concepts = rows.slice(1).map(function (x) { return { name: (x[ci] || '').trim(), low: parseInt(x[ni], 10) || 0 }; }).filter(function (c) { return c.name; });
+      var title = f.name.replace(/\.csv$/i, '').replace(/[_-]+/g, ' ').replace(/^Concept Performance\s*/i, '').replace(/\s*\(\d+\)$/, '').trim();
+      msg.className = ''; msg.textContent = 'Read ' + concepts.length + ' concepts from ' + f.name + '.';
+      window.__CI_DATA = { title: title, concepts: concepts };
+      var s = document.createElement('script'); s.src = 'checkin/checkin.js?v=' + Date.now(); document.body.appendChild(s);
+    };
+    r.readAsText(f);
+  }
+  file.addEventListener('change', function () { handle(file.files[0]); file.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (ev) { handle(ev.dataTransfer.files[0]); });
+})();
+</script>
+</body>
+</html>
