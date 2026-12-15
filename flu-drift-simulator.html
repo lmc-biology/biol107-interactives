@@ -36,6 +36,10 @@
   .code { font-family: "Courier New", monospace; font-size: 1.1rem; font-weight: 700; word-break: break-all; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .err { color: #9b1c1c; font-weight: 700; }
+  .ha-fig { margin: 12px 0; background: #ffffff; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .ha-panels { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ha-panels svg { display: block; flex: 1 1 320px; max-width: 520px; height: auto; }
+  .ha-fig figcaption { font-size: 0.95rem; margin-top: 6px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 <script src="autosave.js?v=1"></script>
@@ -46,6 +50,242 @@
 <p>Each February, flu experts must choose which flu strains go into next fall's vaccine, months before the season starts. In this simulator, you make that choice for six flu seasons in Berrien County, Michigan (about 153,000 people), and watch natural selection reshape the virus. Then you play the same six seasons again with more people vaccinated.</p>
 <div class="note">
   <p><strong>What the letters mean.</strong> Each strain's surface protein (hemagglutinin, the "H" in H1N1) is shown as 8 letters. <strong>The letters are not a DNA or RNA sequence.</strong> Each letter stands for the shape of one spot on the protein that antibodies grab onto. That shape is a trait (phenotype). It is the end result of a long gene (RNA, in flu) that is hundreds of bases long. One copying mistake in that gene can change the shape of one spot, which changes one letter here.</p>
+  <figure class="ha-fig">
+    <div class="ha-panels">
+<svg viewBox="0 0 480 572" role="img" aria-labelledby="ha1-t ha1-d">
+<title id="ha1-t">An antibody fits one spot</title>
+<desc id="ha1-d">Panel 1, An antibody fits one spot: a flu hemagglutinin protein sits on the virus surface. Eight spots stick out from its top, each a different shape, labeled K, D, T, S, A, G, N, E. A Y-shaped antibody has a triangle-shaped tip that fits over the third spot, a triangle labeled T, and grabs it. Below, the H gene (RNA) is drawn as a long bar of many bases. The simulator shows this protein as K D T S A G N E.</desc>
+<style>
+.h{font:700 21px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.m{font:700 16px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.s{font:15px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.lt{font:700 17px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.seq{font:700 22px 'Courier New',monospace;fill:#1a1a1a}
+.chgt{fill:#8a3c00}
+.ul{stroke:#8a3c00;stroke-width:2.5}
+.head{fill:#dce8f5;stroke:#0b5394;stroke-width:3}
+.stalk{fill:#dce8f5;stroke:#0b5394;stroke-width:3}
+.mem{stroke:#555;stroke-width:4}
+.spot{fill:#fff;stroke:#1a1a1a;stroke-width:2.5}
+.chg{fill:#fde3cc;stroke:#b35900;stroke-width:3.5}
+.ab line,.ab polyline{fill:none;stroke:#5b1f86;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.abl{font:700 16px Arial,Helvetica,sans-serif;fill:#5b1f86}
+.bad{font:700 15px Arial,Helvetica,sans-serif;fill:#8a3c00}
+.badb{font:700 15px Arial,Helvetica,sans-serif;fill:#8a3c00}
+.gene{fill:#eef3f8;stroke:#555;stroke-width:1.5}
+.tick{stroke:#8a8a8a;stroke-width:1}
+.mut{fill:#b35900}
+.arrow{fill:none;stroke:#b35900;stroke-width:2.5;stroke-dasharray:6 4}
+.div{stroke:#8a8a8a;stroke-width:1.5}
+</style>
+<rect x="0" width="480" height="572" fill="#ffffff"/>
+<text class="h" x="235" y="28" text-anchor="middle">1. An antibody fits one spot</text>
+<rect class="stalk" x="207" y="352" width="56" height="58"/>
+<line class="mem" x1="20" y1="412" x2="450" y2="412"/>
+<text class="s" x="24" y="434">virus surface</text>
+<ellipse class="head" cx="235" cy="292" rx="175" ry="80"/>
+<text class="m" x="235" y="304" text-anchor="middle">hemagglutinin (H)</text>
+<text class="s" x="235" y="326" text-anchor="middle">8 spots antibodies grab</text>
+<circle class="spot" cx="65.2" cy="272.6" r="17"/>
+<text class="lt" x="65.2" y="278.6" text-anchor="middle">K</text>
+<rect class="spot" x="77.9" y="230.3" width="30" height="30"/>
+<text class="lt" x="92.9" y="251.3" text-anchor="middle">D</text>
+<polygon class="spot" points="140.8,203.6 159.0,235.1 122.6,235.1"/>
+<text class="lt" x="140.8" y="230.6" text-anchor="middle">T</text>
+<polygon class="spot" points="202.0,193.4 222.0,213.4 202.0,233.4 182.0,213.4"/>
+<text class="lt" x="202.0" y="219.4" text-anchor="middle">S</text>
+<polygon class="spot" points="286.0,213.4 277.0,229.0 259.0,229.0 250.0,213.4 259.0,197.8 277.0,197.8"/>
+<text class="lt" x="268.0" y="219.4" text-anchor="middle">A</text>
+<polygon class="spot" points="329.2,206.6 346.3,219.0 339.8,239.1 318.6,239.1 312.1,219.0"/>
+<text class="lt" x="329.2" y="230.6" text-anchor="middle">G</text>
+<ellipse class="spot" cx="377.1" cy="245.3" rx="21" ry="13"/>
+<text class="lt" x="377.1" y="251.3" text-anchor="middle">N</text>
+<rect class="spot" x="385.8" y="259.6" width="38" height="26" rx="8"/>
+<text class="lt" x="404.8" y="278.6" text-anchor="middle">E</text>
+<g class="ab">
+<line x1="180.78864218413062" y1="133.58232330767686" x2="194.78864218413062" y2="87.58232330767686"/>
+<line x1="180.78864218413062" y1="133.58232330767686" x2="140.78864218413062" y2="195.58232330767686"/>
+<line x1="180.78864218413062" y1="133.58232330767686" x2="224.78864218413062" y2="155.58232330767686"/>
+<polyline points="115.8,238.6 140.8,195.6 165.8,238.6"/>
+<polyline points="199.8,198.6 224.8,155.6 249.8,198.6"/>
+</g>
+<text class="abl" x="202.78864218413062" y="103.58232330767686">antibody</text>
+<text class="s" x="260.7886421841306" y="141.58232330767686">its tip matches the</text>
+<text class="s" x="260.7886421841306" y="159.58232330767686">triangle shape and grabs it</text>
+<text class="s" x="24" y="498">H gene (RNA): hundreds of bases long</text>
+<rect class="gene" x="24" y="462" width="420" height="16"/>
+<line class="tick" x1="34" y1="462" x2="34" y2="478"/>
+<line class="tick" x1="44" y1="462" x2="44" y2="478"/>
+<line class="tick" x1="54" y1="462" x2="54" y2="478"/>
+<line class="tick" x1="64" y1="462" x2="64" y2="478"/>
+<line class="tick" x1="74" y1="462" x2="74" y2="478"/>
+<line class="tick" x1="84" y1="462" x2="84" y2="478"/>
+<line class="tick" x1="94" y1="462" x2="94" y2="478"/>
+<line class="tick" x1="104" y1="462" x2="104" y2="478"/>
+<line class="tick" x1="114" y1="462" x2="114" y2="478"/>
+<line class="tick" x1="124" y1="462" x2="124" y2="478"/>
+<line class="tick" x1="134" y1="462" x2="134" y2="478"/>
+<line class="tick" x1="144" y1="462" x2="144" y2="478"/>
+<line class="tick" x1="154" y1="462" x2="154" y2="478"/>
+<line class="tick" x1="164" y1="462" x2="164" y2="478"/>
+<line class="tick" x1="174" y1="462" x2="174" y2="478"/>
+<line class="tick" x1="184" y1="462" x2="184" y2="478"/>
+<line class="tick" x1="194" y1="462" x2="194" y2="478"/>
+<line class="tick" x1="204" y1="462" x2="204" y2="478"/>
+<line class="tick" x1="214" y1="462" x2="214" y2="478"/>
+<line class="tick" x1="224" y1="462" x2="224" y2="478"/>
+<line class="tick" x1="234" y1="462" x2="234" y2="478"/>
+<line class="tick" x1="244" y1="462" x2="244" y2="478"/>
+<line class="tick" x1="254" y1="462" x2="254" y2="478"/>
+<line class="tick" x1="264" y1="462" x2="264" y2="478"/>
+<line class="tick" x1="274" y1="462" x2="274" y2="478"/>
+<line class="tick" x1="284" y1="462" x2="284" y2="478"/>
+<line class="tick" x1="294" y1="462" x2="294" y2="478"/>
+<line class="tick" x1="304" y1="462" x2="304" y2="478"/>
+<line class="tick" x1="314" y1="462" x2="314" y2="478"/>
+<line class="tick" x1="324" y1="462" x2="324" y2="478"/>
+<line class="tick" x1="334" y1="462" x2="334" y2="478"/>
+<line class="tick" x1="344" y1="462" x2="344" y2="478"/>
+<line class="tick" x1="354" y1="462" x2="354" y2="478"/>
+<line class="tick" x1="364" y1="462" x2="364" y2="478"/>
+<line class="tick" x1="374" y1="462" x2="374" y2="478"/>
+<line class="tick" x1="384" y1="462" x2="384" y2="478"/>
+<line class="tick" x1="394" y1="462" x2="394" y2="478"/>
+<line class="tick" x1="404" y1="462" x2="404" y2="478"/>
+<line class="tick" x1="414" y1="462" x2="414" y2="478"/>
+<line class="tick" x1="424" y1="462" x2="424" y2="478"/>
+<line class="tick" x1="434" y1="462" x2="434" y2="478"/>
+<text class="m" x="24" y="544">In the simulator:</text>
+<text class="seq" x="195" y="544" text-anchor="middle">K</text>
+<text class="seq" x="225" y="544" text-anchor="middle">D</text>
+<text class="seq" x="255" y="544" text-anchor="middle">T</text>
+<text class="seq" x="285" y="544" text-anchor="middle">S</text>
+<text class="seq" x="315" y="544" text-anchor="middle">A</text>
+<text class="seq" x="345" y="544" text-anchor="middle">G</text>
+<text class="seq" x="375" y="544" text-anchor="middle">N</text>
+<text class="seq" x="405" y="544" text-anchor="middle">E</text>
+</svg>
+<svg viewBox="480 0 480 572" role="img" aria-labelledby="ha2-t ha2-d">
+<title id="ha2-t">One copying mistake changes one spot</title>
+<desc id="ha2-d">Panel 2, One copying mistake changes one spot: the H gene bar has one base marked as a copying mistake, with an arrow to the third spot. That spot is now a star labeled C. The antibody's triangle tip no longer fits the star, so it cannot grab it. The simulator now shows K D C S A G N E, with the changed letter C underlined.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b35900"/></marker></defs>
+<style>
+.h{font:700 21px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.m{font:700 16px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.s{font:15px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.lt{font:700 17px Arial,Helvetica,sans-serif;fill:#1a1a1a}
+.seq{font:700 22px 'Courier New',monospace;fill:#1a1a1a}
+.chgt{fill:#8a3c00}
+.ul{stroke:#8a3c00;stroke-width:2.5}
+.head{fill:#dce8f5;stroke:#0b5394;stroke-width:3}
+.stalk{fill:#dce8f5;stroke:#0b5394;stroke-width:3}
+.mem{stroke:#555;stroke-width:4}
+.spot{fill:#fff;stroke:#1a1a1a;stroke-width:2.5}
+.chg{fill:#fde3cc;stroke:#b35900;stroke-width:3.5}
+.ab line,.ab polyline{fill:none;stroke:#5b1f86;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.abl{font:700 16px Arial,Helvetica,sans-serif;fill:#5b1f86}
+.bad{font:700 15px Arial,Helvetica,sans-serif;fill:#8a3c00}
+.badb{font:700 15px Arial,Helvetica,sans-serif;fill:#8a3c00}
+.gene{fill:#eef3f8;stroke:#555;stroke-width:1.5}
+.tick{stroke:#8a8a8a;stroke-width:1}
+.mut{fill:#b35900}
+.arrow{fill:none;stroke:#b35900;stroke-width:2.5;stroke-dasharray:6 4}
+.div{stroke:#8a8a8a;stroke-width:1.5}
+</style>
+<rect x="480" width="480" height="572" fill="#ffffff"/>
+<text class="h" x="725" y="28" text-anchor="middle">2. One copying mistake changes one spot</text>
+<rect class="stalk" x="697" y="352" width="56" height="58"/>
+<line class="mem" x1="510" y1="412" x2="940" y2="412"/>
+<text class="s" x="514" y="434">virus surface</text>
+<ellipse class="head" cx="725" cy="292" rx="175" ry="80"/>
+<text class="m" x="725" y="304" text-anchor="middle">hemagglutinin (H)</text>
+<text class="s" x="725" y="326" text-anchor="middle">8 spots antibodies grab</text>
+<circle class="spot" cx="555.2" cy="272.6" r="17"/>
+<text class="lt" x="555.2" y="278.6" text-anchor="middle">K</text>
+<rect class="spot" x="567.9" y="230.3" width="30" height="30"/>
+<text class="lt" x="582.9" y="251.3" text-anchor="middle">D</text>
+<polygon class="spot chg" points="630.8,201.6 637.5,215.3 652.7,217.5 641.7,228.1 644.3,243.2 630.8,236.1 617.3,243.2 619.9,228.1 608.9,217.5 624.0,215.3"/>
+<text class="lt" x="630.8" y="230.6" text-anchor="middle">C</text>
+<polygon class="spot" points="692.0,193.4 712.0,213.4 692.0,233.4 672.0,213.4"/>
+<text class="lt" x="692.0" y="219.4" text-anchor="middle">S</text>
+<polygon class="spot" points="776.0,213.4 767.0,229.0 749.0,229.0 740.0,213.4 749.0,197.8 767.0,197.8"/>
+<text class="lt" x="758.0" y="219.4" text-anchor="middle">A</text>
+<polygon class="spot" points="819.2,206.6 836.3,219.0 829.8,239.1 808.6,239.1 802.1,219.0"/>
+<text class="lt" x="819.2" y="230.6" text-anchor="middle">G</text>
+<ellipse class="spot" cx="867.1" cy="245.3" rx="21" ry="13"/>
+<text class="lt" x="867.1" y="251.3" text-anchor="middle">N</text>
+<rect class="spot" x="875.8" y="259.6" width="38" height="26" rx="8"/>
+<text class="lt" x="894.8" y="278.6" text-anchor="middle">E</text>
+<g class="ab">
+<line x1="670.7886421841306" y1="91.58232330767686" x2="684.7886421841306" y2="45.58232330767686"/>
+<line x1="670.7886421841306" y1="91.58232330767686" x2="630.7886421841306" y2="153.58232330767686"/>
+<line x1="670.7886421841306" y1="91.58232330767686" x2="714.7886421841306" y2="113.58232330767686"/>
+<polyline points="605.8,196.6 630.8,153.6 655.8,196.6"/>
+<polyline points="689.8,156.6 714.8,113.6 739.8,156.6"/>
+</g>
+<text class="abl" x="692.7886421841306" y="61.58232330767686">antibody</text>
+<text class="bad" x="750.7886421841306" y="99.58232330767686">tip no longer fits</text>
+<text class="s" x="750.7886421841306" y="117.58232330767686">the new star shape</text>
+<text class="s" x="514" y="498">H gene (RNA): hundreds of bases long</text>
+<rect class="gene" x="514" y="462" width="420" height="16"/>
+<line class="tick" x1="524" y1="462" x2="524" y2="478"/>
+<line class="tick" x1="534" y1="462" x2="534" y2="478"/>
+<line class="tick" x1="544" y1="462" x2="544" y2="478"/>
+<line class="tick" x1="554" y1="462" x2="554" y2="478"/>
+<line class="tick" x1="564" y1="462" x2="564" y2="478"/>
+<line class="tick" x1="574" y1="462" x2="574" y2="478"/>
+<line class="tick" x1="584" y1="462" x2="584" y2="478"/>
+<line class="tick" x1="594" y1="462" x2="594" y2="478"/>
+<line class="tick" x1="604" y1="462" x2="604" y2="478"/>
+<line class="tick" x1="614" y1="462" x2="614" y2="478"/>
+<line class="tick" x1="624" y1="462" x2="624" y2="478"/>
+<line class="tick" x1="634" y1="462" x2="634" y2="478"/>
+<line class="tick" x1="644" y1="462" x2="644" y2="478"/>
+<line class="tick" x1="654" y1="462" x2="654" y2="478"/>
+<line class="tick" x1="664" y1="462" x2="664" y2="478"/>
+<line class="tick" x1="674" y1="462" x2="674" y2="478"/>
+<line class="tick" x1="684" y1="462" x2="684" y2="478"/>
+<line class="tick" x1="694" y1="462" x2="694" y2="478"/>
+<line class="tick" x1="704" y1="462" x2="704" y2="478"/>
+<line class="tick" x1="714" y1="462" x2="714" y2="478"/>
+<line class="tick" x1="724" y1="462" x2="724" y2="478"/>
+<line class="tick" x1="734" y1="462" x2="734" y2="478"/>
+<line class="tick" x1="744" y1="462" x2="744" y2="478"/>
+<line class="tick" x1="754" y1="462" x2="754" y2="478"/>
+<line class="tick" x1="764" y1="462" x2="764" y2="478"/>
+<line class="tick" x1="774" y1="462" x2="774" y2="478"/>
+<line class="tick" x1="784" y1="462" x2="784" y2="478"/>
+<line class="tick" x1="794" y1="462" x2="794" y2="478"/>
+<line class="tick" x1="804" y1="462" x2="804" y2="478"/>
+<line class="tick" x1="814" y1="462" x2="814" y2="478"/>
+<line class="tick" x1="824" y1="462" x2="824" y2="478"/>
+<line class="tick" x1="834" y1="462" x2="834" y2="478"/>
+<line class="tick" x1="844" y1="462" x2="844" y2="478"/>
+<line class="tick" x1="854" y1="462" x2="854" y2="478"/>
+<line class="tick" x1="864" y1="462" x2="864" y2="478"/>
+<line class="tick" x1="874" y1="462" x2="874" y2="478"/>
+<line class="tick" x1="884" y1="462" x2="884" y2="478"/>
+<line class="tick" x1="894" y1="462" x2="894" y2="478"/>
+<line class="tick" x1="904" y1="462" x2="904" y2="478"/>
+<line class="tick" x1="914" y1="462" x2="914" y2="478"/>
+<line class="tick" x1="924" y1="462" x2="924" y2="478"/>
+<rect class="mut" x="626" y="456" width="8" height="28"/>
+<text class="badb" x="642" y="454">1 copying mistake</text>
+<path class="arrow" d="M630,454 L 630.8,252.6" marker-end="url(#ah)"/>
+<text class="m" x="514" y="544">In the simulator:</text>
+<text class="seq" x="685" y="544" text-anchor="middle">K</text>
+<text class="seq" x="715" y="544" text-anchor="middle">D</text>
+<text class="seq chgt" x="745" y="544" text-anchor="middle">C</text>
+<line class="ul" x1="736" y1="549" x2="754" y2="549"/>
+<text class="seq" x="775" y="544" text-anchor="middle">S</text>
+<text class="seq" x="805" y="544" text-anchor="middle">A</text>
+<text class="seq" x="835" y="544" text-anchor="middle">G</text>
+<text class="seq" x="865" y="544" text-anchor="middle">N</text>
+<text class="seq" x="895" y="544" text-anchor="middle">E</text>
+</svg>
+    </div>
+    <figcaption>Each letter in the simulator stands for the shape of one spot on hemagglutinin. One copying mistake in the H gene changes one spot's shape, so old antibodies no longer fit it, and one letter changes.</figcaption>
+  </figure>
   <p>People who were infected in past seasons, or vaccinated, have antibodies that fit certain shapes. A strain with more changed letters slips past more of those antibodies.</p>
   <p><strong>Your county and the world.</strong> Flu strains spread around the globe, so how the virus changes is driven by immunity in billions of people, not by one county. Your vaccine choices change how many people in Berrien County get sick. They do not change which strains evolve. That is why Round 2 faces the same virus as Round 1.</p>
   <p>This is a simplified model for learning, not a forecast. Your run is different from everyone else's.</p>
