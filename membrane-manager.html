@@ -55,6 +55,18 @@
   .bench-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
   @media (min-width: 900px) { .bench-grid.two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } }
   .bench .fig { margin: 0; }
+  .step { border-top: 2px solid #d5dee8; margin-top: 18px; padding-top: 4px; }
+  .done-note { font-weight: 700; color: var(--ok); }
+  h4 { font-size: 1.05rem; margin: 1em 0 0.4em; }
+  table.compact { font-size: 14px; margin: 4px 0 0; }
+  table.compact th, table.compact td { padding: 2px 6px; }
+  table.compact caption { font-size: 14px; }
+  table.compact tr.now th, table.compact tr.now td { background: #fff3c4; font-weight: 700; }
+  table.review td, table.review th { vertical-align: middle; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 12px; font-weight: 700; border: 2px solid; white-space: nowrap; }
+  .chip.yes { background: #eaf5ec; border-color: var(--ok); color: var(--ok); }
+  .chip.no { background: #fbefe6; border-color: var(--warn); color: var(--warn); }
+  .mol { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
   .hint { font-size: 0.95rem; margin: 6px 4px; }
   .graphpane #graph { max-width: 520px; margin: 0 auto; }
   #graph { display: block; width: 100%; height: auto; }
@@ -70,7 +82,7 @@
 <h1>Membrane Manager</h1>
 <p>You are in charge of a cell's plasma membrane, the thin layer that decides what gets in and what gets out. In 9 levels you will build a membrane, watch molecules diffuse, feed a cell, balance its water, pump ions uphill, pass hormone messages, block a virus, and help a Lake Michigan fish handle warmer water. It takes about 45 minutes.</p>
 <div class="note">
-  <p><strong>How each level works.</strong> Read the mission, make a prediction (a guess is fine, and it does not cost you stars), build your membrane, then press <strong>Run</strong>. In Levels 1 to 5 you watch the molecules move and collect real counts in a data table. If the cell doesn't survive, change your build and run again.</p>
+  <p><strong>How each level works.</strong> Each level has four steps, in order. <strong>1. Predict</strong> (a guess is fine, and it does not cost you stars). <strong>2. Build</strong> your membrane and check it. <strong>3. Run</strong> it: in Levels 1 to 5 you watch the molecules move while a graph and a data table fill in. <strong>4. Results</strong>: see how your predictions compare with what happened. If the cell doesn't survive, change your build and run again.</p>
   <p><strong>Stars.</strong> You earn up to 3 stars per level: 1 for passing, 1 for passing on your first try, and 1 for an efficient build (or, on levels with no build cost, for passing within two tries).</p>
   <p>This is a simplified model for learning. Molecules move at random, so your counts will differ a little from a classmate's, just like real data.</p>
 </div>
@@ -85,19 +97,28 @@
   <h2 id="lvl-h">Level</h2>
   <p id="progress" class="stars"></p>
   <div id="mission" class="note"></div>
-  <form id="lvl-form" novalidate>
-    <div id="predict-sec">
-      <h3>1. Predict</h3>
-      <div id="predict"></div>
-      <div id="predfb"></div>
-    </div>
-    <h3 id="build-h">2. Build</h3>
+  <section id="step1" class="step" aria-labelledby="step1-h">
+    <h3 id="step1-h">Step 1: Predict</h3>
+    <div id="predict"></div>
+    <p id="prederr" class="err" role="alert"></p>
+    <button id="lockpred" type="button">Lock in my predictions</button>
+    <p id="predlocked" class="done-note" hidden>Predictions locked in. You'll see how they compare after you run the simulation.</p>
+  </section>
+  <section id="step2" class="step" hidden aria-labelledby="build-h">
+    <h3 id="build-h">Step 2: Build</h3>
     <div id="build"></div>
     <p id="budget" class="budget"></p>
+    <p id="builderr" class="err" role="alert"></p>
+    <button id="checkbuild" type="button">Check my build</button>
+    <div id="buildfb" role="status" aria-live="polite"></div>
+  </section>
+  <section id="step3" class="step" hidden aria-labelledby="step3-h">
+    <h3 id="step3-h">Step 3: Run</h3>
+    <p id="runintro"></p>
     <p id="err" class="err" role="alert"></p>
-    <button id="test" type="submit">Run</button>
-  </form>
-  <section id="bench" class="bench" aria-label="Simulation and live graph">
+    <button id="test" type="button">Run</button>
+  </section>
+  <section id="bench" class="bench" hidden aria-label="Simulation, live graph, and data table">
     <div class="bench-grid" id="benchgrid">
       <figure class="fig">
         <canvas id="sim" width="800" height="360" role="img" aria-labelledby="diacap" hidden></canvas>
@@ -109,25 +130,27 @@
         <figcaption id="diacap"></figcaption>
       </figure>
       <div class="fig graphpane" id="graphpane">
-        <svg id="graph" viewBox="0 0 460 330" role="img" aria-labelledby="graph-t"><title id="graph-t">Live graph of counts over time</title></svg>
-        <p id="graphhint" class="hint">The live graph fills in when you press <strong>Run</strong>.</p>
+        <svg id="graph" viewBox="0 0 460 300" role="img" aria-labelledby="graph-t"><title id="graph-t">Live graph of counts over time</title></svg>
+        <p id="graphhint" class="hint">The graph and the table fill in as the run plays.</p>
+        <div id="datasec" class="table-wrap" hidden><table id="data" class="compact"></table></div>
       </div>
     </div>
   </section>
   <p id="simstatus" class="sr-only" aria-live="polite"></p>
-  <div id="result" role="status" aria-live="polite"></div>
-  <div id="post-sec" hidden>
-    <h3>3. Read your data</h3>
-    <div id="post"></div>
-    <p id="posterr" class="err" role="alert"></p>
-    <button id="postcheck" type="button">Check my answers</button>
-    <div id="postresult" role="status" aria-live="polite"></div>
-  </div>
-  <div class="row"><button id="next" type="button" hidden>Next level</button></div>
-  <div id="datasec" hidden>
-    <h3>Your data table</h3>
-    <div class="table-wrap"><table id="data"></table></div>
-  </div>
+  <section id="step4" class="step" hidden aria-labelledby="step4-h">
+    <h3 id="step4-h">Step 4: Results</h3>
+    <div id="result" role="status" aria-live="polite"></div>
+    <div id="predreview"></div>
+    <div id="post-sec" hidden>
+      <h4>Read your data</h4>
+      <div id="post"></div>
+      <p id="posterr" class="err" role="alert"></p>
+      <button id="postcheck" type="button">Check my answers</button>
+      <div id="postresult" role="status" aria-live="polite"></div>
+    </div>
+    <div id="takeaway"></div>
+    <div class="row"><button id="next" type="button" hidden>Next level</button></div>
+  </section>
 </section>
 
 <section id="done" hidden aria-labelledby="done-h">
@@ -540,14 +563,13 @@
   function seriesVal(run, tr, k) { var c = run.counts[k]; return tr.k === 'atp' ? c.atp : c[tr.k]; }
   function tableStep(run) { return run.kind === 'osmo' ? 1 : 10; }
   function unit(run) { return run.kind === 'osmo' ? 'min' : 's'; }
-  function drawTable(run, track, upto) {
-    var st = tableStep(run), h = '<caption>Counts every ' + st + ' ' + (unit(run) === 's' ? 'seconds' : 'minute') + '</caption><thead><tr><th scope="col">Time (' + unit(run) + ')</th>';
+  function drawTable(run, track, upto, now) {
+    var st = tableStep(run), h = '<caption>Data table (the highlighted row is the time shown now)</caption><thead><tr><th scope="col">Time (' + unit(run) + ')</th>';
     track.forEach(function (tr) { h += '<th scope="col">' + tr.label + '</th>'; });
     h += '</tr></thead><tbody>';
     for (var k = 0; k <= run.dur; k += st) {
-      if (k > upto) break;
-      h += '<tr><th scope="row">' + k + '</th>';
-      track.forEach(function (tr) { h += '<td class="num">' + seriesVal(run, tr, k) + '</td>'; });
+      h += '<tr' + (now && k === upto ? ' class="now"' : '') + '><th scope="row">' + k + '</th>';
+      track.forEach(function (tr) { h += '<td class="num">' + (k <= upto ? seriesVal(run, tr, k) : '') + '</td>'; });
       h += '</tr>';
     }
     $('data').innerHTML = h + '</tbody>';
@@ -558,18 +580,21 @@
     return t;
   }
   function drawGraph(run, track, upto) {
-    var gx = 48, gy = 12, gw = 396, gh = 210, ser = track.filter(function (tr) { return tr.graph !== false; });
+    var gx = 48, gy = 12, gw = 396, gh = 180, ser = track.filter(function (tr) { return tr.graph !== false; });
     var ymax = run.kind === 'osmo' ? 160 : 0;
     if (!ymax) ser.forEach(function (tr) { ymax = Math.max(ymax, tr.max || 0); });
     ymax = ymax || 10;
     var s = '<title id="graph-t">' + esc(ser.map(function (tr) { return tr.label; }).join(', ')) + ' over time</title>';
     if (run.kind === 'osmo') s += '<rect x="' + gx + '" y="' + (gy + gh * (1 - 110 / ymax)) + '" width="' + gw + '" height="' + (gh * 20 / ymax) + '" fill="#dff0e2"/><text x="' + (gx + gw - 4) + '" y="' + (gy + gh * (1 - 110 / ymax) - 4) + '" text-anchor="end" font-size="12" font-family="Arial" fill="#1d5e2a">goal: 90% to 110%</text>';
     s += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" stroke="#1a1a1a"/><line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" stroke="#1a1a1a"/>';
-    for (var q = 0; q <= 4; q++) { var yv = Math.round(ymax * q / 4), yy = gy + gh - gh * q / 4; s += '<text x="' + (gx - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" font-family="Arial">' + yv + '</text><line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e2e2"/>'; }
+    var tstep = [5, 10, 20, 25, 40, 50].filter(function (v) { return ymax / v <= 6; })[0] || ymax / 4;
+    for (var q = 0; q * tstep <= ymax + 1e-9; q++) { var yv = q * tstep, yy = gy + gh - gh * yv / ymax; s += '<text x="' + (gx - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" font-family="Arial">' + yv + '</text><line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e2e2"/>'; }
     var st = tableStep(run);
     for (var k = 0; k <= run.dur; k += st) s += '<text x="' + (gx + gw * k / run.dur) + '" y="' + (gy + gh + 16) + '" text-anchor="middle" font-size="12" font-family="Arial">' + k + '</text>';
     s += '<text x="' + (gx + gw / 2) + '" y="' + (gy + gh + 34) + '" text-anchor="middle" font-size="13" font-family="Arial">Time (' + (unit(run) === 's' ? 'seconds' : 'minutes') + ')</text>';
-    s += '<text transform="translate(14,' + (gy + gh / 2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-family="Arial">' + (run.kind === 'osmo' ? 'Cell volume (%)' : 'Count') + '</text>';
+    s += '<text transform="translate(14,' + (gy + gh / 2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-family="Arial">' + (run.kind === 'osmo' ? 'Cell volume (%)' : 'Number of molecules') + '</text>';
+    if (run.even) { var ey = gy + gh - gh * run.even / ymax; s += '<line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + ey + '" y2="' + ey + '" stroke="#1d5e2a" stroke-width="2" stroke-dasharray="2 4"/><text x="' + (gx + gw - 4) + '" y="' + (ey - 5) + '" text-anchor="end" font-size="12" font-weight="700" font-family="Arial" fill="#1d5e2a"></text>'; }
+    if (upto < run.dur) { var cxp = gx + gw * Math.max(0, upto) / run.dur; s += '<line x1="' + cxp + '" x2="' + cxp + '" y1="' + gy + '" y2="' + (gy + gh) + '" stroke="#b35900" stroke-width="1.5"/>'; }
     ser.forEach(function (tr, i) {
       var pts = [], end = Math.min(run.dur, upto), stp = run.kind === 'osmo' ? 0.25 : 1;
       for (var k = 0; k <= end + 1e-9; k += stp) {
@@ -581,6 +606,10 @@
       var ly = gy + gh + 54 + Math.floor(i / 2) * 20, lx = gx + (i % 2) * 200;
       s += '<line x1="' + lx + '" x2="' + (lx + 30) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + LINE[i] + '" stroke-width="3" stroke-dasharray="' + DASH[i].join(' ') + '"/><text x="' + (lx + 38) + '" y="' + (ly + 5) + '" font-size="14" font-family="Arial">' + tr.label + '</text>';
     });
+    if (run.even) {
+      var ei = ser.length, ely = gy + gh + 54 + Math.floor(ei / 2) * 20, elx = gx + (ei % 2) * 200;
+      s += '<line x1="' + elx + '" x2="' + (elx + 30) + '" y1="' + ely + '" y2="' + ely + '" stroke="#1d5e2a" stroke-width="2" stroke-dasharray="2 4"/><text x="' + (elx + 38) + '" y="' + (ely + 5) + '" font-size="14" font-weight="700" font-family="Arial" fill="#1d5e2a">' + esc(run.evenLabel || 'evened out') + '</text>';
+    }
     $('graph').innerHTML = s;
   }
   function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } $('skip').hidden = true; if (!keep) $('simbar').hidden = true; }
@@ -593,12 +622,14 @@
       drawRunFrame(run, t);
       var st = tableStep(run), mark = Math.floor(t / st + 1e-9) * st;
       $('clock').textContent = 'Time: ' + (run.kind === 'osmo' ? t.toFixed(1) + ' min' : Math.floor(t) + ' s');
+      var sec = run.kind === 'osmo' ? t : Math.floor(t);
+      if (sec !== p.lastSec) { p.lastSec = sec; drawGraph(run, track, sec); }
       if (mark !== p.lastMark) {
-        p.lastMark = mark; drawTable(run, track, mark); drawGraph(run, track, run.kind === 'osmo' ? t : mark);
+        p.lastMark = mark; drawTable(run, track, mark, t < run.dur);
         $('simstatus').textContent = 'At ' + mark + ' ' + (unit(run) === 's' ? 'seconds' : 'minutes') + ': ' + track.map(function (tr) { return tr.label + ' ' + seriesVal(run, tr, mark); }).join(', ') + '.';
-      } else if (run.kind === 'osmo') drawGraph(run, track, t);
+      }
     }
-    function finish() { show(run.dur); stopPlay(true); $('clock').textContent = 'Finished (' + run.dur + ' ' + (unit(run) === 's' ? 'seconds' : 'minutes') + '). Your results are just below.'; onDone(); }
+    function finish() { p.lastMark = -1; show(run.dur); stopPlay(true); $('clock').textContent = 'Finished (' + run.dur + ' ' + (unit(run) === 's' ? 'seconds' : 'minutes') + '). Your results are just below.'; onDone(); }
     p.finish = finish;
     if (reduce) { finish(); return; }
     function tick(ts) {
@@ -642,6 +673,13 @@
     return l.length ? 'Proteins in the membrane: ' + l.join(', ') + '.' : 'No proteins in the membrane.';
   }
 
+  function evenSeen(mol, from) {
+    return function (run) {
+      var c = run.counts[run.dur], tot = c[mol + '|in'] + c[mol + '|out'], moved = c[mol + '|' + (from === 'out' ? 'in' : 'out')];
+      if (!moved) return '<strong>Blocked.</strong> None crossed; all stayed ' + (from === 'out' ? 'outside' : 'inside') + '.';
+      return moved / tot >= 0.25 ? '<strong>Crossed and evened out</strong> (about half on each side).' : '<strong>Crossed</strong>, but hadn\'t evened out yet.';
+    };
+  }
   // Level 1: bilayer + selectivity (live)
   L.push({
     live: true,
@@ -649,31 +687,34 @@
     mission: '<p>A new cell needs a boundary. Phospholipids have a <strong>head</strong> that is hydrophilic (water-loving, because it carries a charged phosphate group) and two <strong>tails</strong> that are hydrophobic (water-fearing fatty acid chains). Both the outside of the cell and the cytoplasm inside are watery.</p><p><strong>Mission:</strong> arrange the two layers so the membrane holds together. Then run 60 seconds and count what gets through a membrane with no proteins in it.</p>',
     predictIntro: 'Once your bilayer is built (and has no proteins yet), which of these will cross it on their own?',
     predict: [
-      { q: 'Oxygen (O₂)', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, so it slips between the tails' },
-      { q: 'Carbon dioxide (CO₂)', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, like oxygen' },
-      { q: 'A steroid hormone (St), like estrogen or testosterone', opts: ['Crosses', 'Blocked'], ans: 0, why: 'steroids are lipids, so they dissolve right through the oily middle' },
-      { q: 'Glucose (G), a sugar', opts: ['Crosses', 'Blocked'], ans: 1, why: 'too big and too polar (water-loving) for the oily middle' },
-      { q: 'Sodium ions (Na⁺)', opts: ['Crosses', 'Blocked'], ans: 1, why: 'charged ions are blocked by the hydrophobic tails, even though they are tiny' },
-      { q: 'A protein (Pro)', opts: ['Crosses', 'Blocked'], ans: 1, why: 'far too big' }
+      { q: 'Oxygen (O₂)', mol: 'O2', name: 'Oxygen', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, so it slips between the tails', seen: evenSeen('O2', 'out') },
+      { q: 'Carbon dioxide (CO₂)', mol: 'CO2', name: 'Carbon dioxide', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, like oxygen', seen: evenSeen('CO2', 'in') },
+      { q: 'A steroid hormone (St), like estrogen or testosterone', mol: 'St', name: 'Steroid hormone', opts: ['Crosses', 'Blocked'], ans: 0, why: 'steroids are lipids, so they dissolve right through the oily middle', seen: evenSeen('St', 'out') },
+      { q: 'Glucose (G), a sugar', mol: 'G', name: 'Glucose', opts: ['Crosses', 'Blocked'], ans: 1, why: 'too big and too polar (water-loving) for the oily middle', seen: evenSeen('G', 'out') },
+      { q: 'Sodium ions (Na⁺)', mol: 'Na', name: 'Sodium ion', opts: ['Crosses', 'Blocked'], ans: 1, why: 'charged ions are blocked by the hydrophobic tails, even though they are tiny', seen: evenSeen('Na', 'out') },
+      { q: 'A protein (Pro)', mol: 'Pr', name: 'Protein', opts: ['Crosses', 'Blocked'], ans: 1, why: 'far too big', seen: evenSeen('Pr', 'out') }
     ],
     build: function () {
       return radios('l1-out', 'Outer layer (faces the watery fluid outside the cell)', ['Heads point out, toward the outside water', 'Tails point out, toward the outside water']) +
         radios('l1-in', 'Inner layer (faces the watery cytoplasm)', ['Heads point in, toward the cytoplasm', 'Tails point in, toward the cytoplasm']);
     },
-    cfg: function (seed) { return { seed: seed, dur: 60, proteins: [], particles: [{ s: 'O2', side: 'out', n: 40 }, { s: 'CO2', side: 'in', n: 40 }, { s: 'St', side: 'out', n: 24 }, { s: 'G', side: 'out', n: 24 }, { s: 'Na', side: 'out', n: 24 }, { s: 'Pr', side: 'out', n: 4 }] }; },
-    track: [{ k: 'O2|in', label: 'O₂ inside', max: 40 }, { k: 'CO2|in', label: 'CO₂ inside', max: 40 }, { k: 'St|in', label: 'St inside', max: 40 }, { k: 'G|in', label: 'G inside', max: 40 }, { k: 'Na|in', label: 'Na⁺ inside', max: 40 }],
-    preview: function () { previewLive(this.cfg(1), 'Outside: 40 oxygen (O₂), 24 steroid hormone (St), 24 glucose (G), 24 sodium ions (Na⁺), 4 proteins (Pro). Inside: 40 carbon dioxide (CO₂). No proteins in the membrane.'); },
+    cfg: function (seed) { return { seed: seed, dur: 60, proteins: [], particles: [{ s: 'O2', side: 'out', n: 30 }, { s: 'CO2', side: 'in', n: 30 }, { s: 'St', side: 'out', n: 30 }, { s: 'G', side: 'out', n: 30 }, { s: 'Na', side: 'out', n: 30 }, { s: 'Pr', side: 'out', n: 4 }] }; },
+    even: 15, evenLabel: 'evened out (15 of 30)',
+    track: [{ k: 'O2|in', label: 'O₂ inside', max: 30 }, { k: 'CO2|in', label: 'CO₂ inside', max: 30 }, { k: 'St|in', label: 'St inside', max: 30 }, { k: 'G|in', label: 'G inside', max: 30 }, { k: 'Na|in', label: 'Na⁺ inside', max: 30 }],
+    runIntro: 'Every small molecule starts with <strong>30</strong>: oxygen, steroid, glucose, and sodium start outside, and carbon dioxide starts inside. Press <strong>Run</strong> and watch which ones end up about half and half (15 on each side) and which never move.',
+    preview: function () { previewLive(this.cfg(1), 'Outside: 30 oxygen (O₂), 30 steroid hormone (St), 30 glucose (G), 30 sodium ions (Na⁺), 4 proteins (Pro). Inside: 30 carbon dioxide (CO₂). No proteins in the membrane.'); },
     validate: function () { if (pick('l1-out') === null || pick('l1-in') === null) return 'Choose a direction for both layers.'; },
     broken: function () { var o = pick('l1-out'), i = pick('l1-in'); return (o === '1' && i === '1') ? 'both' : o === '1' ? 'out' : i === '1' ? 'in' : null; },
-    test: function (run) {
+    buildCheck: function () {
       var b = this.broken(), msg = [];
-      if (b) {
-        if (b !== 'in') msg.push('The outer layer had its tails pointing at the outside water. Hydrophobic tails pull away from water, so that layer would not hold together.');
-        if (b !== 'out') msg.push('The inner layer had its tails pointing at the watery cytoplasm, so that layer would not hold together either.');
-        return { pass: false, msg: msg, noRun: true };
-      }
-      var c = run.counts[60];
-      return { pass: true, msg: ['Heads face water on both sides, and the tails hide together in the middle. The membrane holds.', 'After 60 seconds: ' + c['O2|in'] + ' of 40 O₂ had moved in, ' + c['CO2|out'] + ' of 40 CO₂ had moved out, and ' + c['St|in'] + ' of 24 steroid molecules had moved in, all straight through the bilayer (simple diffusion). Glucose, Na⁺, and the proteins: ' + (c['G|in'] + c['Na|in'] + c['Pr|in']) + ' crossed.'] };
+      if (!b) return { ok: true, html: '<div class="pass"><p><strong>Your membrane holds together.</strong> Heads face the water on both sides, and the tails hide together in the oily middle. Now run it.</p></div>' };
+      if (b !== 'in') msg.push('The outer layer has its tails pointing at the outside water. Hydrophobic tails pull away from water, so that layer won\'t hold together.');
+      if (b !== 'out') msg.push('The inner layer has its tails pointing at the watery cytoplasm, so that layer won\'t hold together either.');
+      var sc = { seed: 3, proteins: [], broken: b, out: {}, in: {} };
+      return { ok: false, html: '<div class="fail"><p><strong>Not yet: the membrane falls apart.</strong></p><p>' + msg.join(' ') + ' Change the direction and check again.</p><svg viewBox="0 0 800 320" role="img" aria-label="A bilayer falling apart where tails touch water">' + drawMem(sc).svg + '</svg></div>' };
+    },
+    test: function (run) {
+      return { pass: true, msg: ['Oxygen, carbon dioxide, and the steroid hormone crossed straight through the bilayer and evened out, ending up about half on each side (simple diffusion).', 'Glucose, sodium ions, and the proteins did not cross at all: their lines stay flat at zero.'] };
     },
     fin: function () { return 0; },
     takeaway: 'The bilayer is <strong>selectively permeable</strong>: small nonpolar molecules diffuse straight through, but ions, sugars, and big molecules need help from proteins. That help is what the next levels are about.'
@@ -681,11 +722,12 @@
 
   // Level 2: diffusion rate and dynamic equilibrium (live, data questions)
   L.push({
-    live: true,
+    live: true, noBuild: true,
+    runIntro: 'Press <strong>Run</strong>. Watch both cells and both lines on the graph. Which cell\'s inside fills up faster at first?',
     title: 'Downhill',
     mission: '<p>Diffusion is molecules spreading out at random, so more of them end up moving from where they are crowded to where they are not. Does a <strong>bigger difference</strong> make diffusion faster? And what happens when the two sides are even?</p><p><strong>Mission:</strong> two cells sit side by side, with the same bare bilayer. Cell A starts with <strong>30</strong> O₂ outside; Cell B starts with <strong>120</strong>. Neither has any inside. Run the experiment, then answer two questions using your own data.</p>',
     predict: [
-      { q: 'In the first 10 seconds, which cell will gain more O₂ inside?', opts: ['Cell A (30 outside)', 'Cell B (120 outside)', 'They will gain about the same'], ans: 1, why: 'with more molecules outside, more of them hit the membrane each second, so more cross' }
+      { q: 'In the first 10 seconds, which cell will gain more O₂ inside?', opts: ['Cell A (30 outside)', 'Cell B (120 outside)', 'They will gain about the same'], ans: 1, why: 'with more molecules outside, more of them hit the membrane each second, so more cross', seen: function (run) { var a = run.counts[10]['Aa|in'], b = run.counts[10]['Bb|in']; return a === b ? 'Both gained about the same.' : '<strong>Cell ' + (b > a ? 'B' : 'A') + ' gained more</strong> in the first 10 seconds.'; } }
     ],
     build: function () { return '<p>Nothing to build on this level. The membranes are bare bilayers. Press <strong>Run</strong> to start the experiment. You can run it again for a second set of data.</p>'; },
     cfg: function (seed) { return { seed: seed, dur: 60, split: true, labels: ['Cell A', 'Cell B'], particles: [{ s: 'O2', g: 'Aa', side: 'out', n: 30 }, { s: 'O2', g: 'Bb', side: 'out', n: 120 }] }; },
@@ -709,8 +751,8 @@
     title: 'Feed the cell',
     mission: '<p>This cell needs glucose (G) for energy. There are <strong>100</strong> glucose outside and none inside, and the bilayer blocks glucose. The cell also has more Na⁺ outside than inside, and more K⁺ inside than outside, and it has no pumps yet to fix those if they change.</p><p><strong>Mission:</strong> get at least <strong>25 glucose inside</strong> in 60 seconds without letting the ion balance slip. You have <strong>10 build points</strong>.</p>',
     predict: [
-      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP' },
-      { q: 'With plenty of glucose transporters, glucose inside will rise until…', opts: ['inside and outside are about equal (about 50 each)', 'all 100 are inside'], ans: 0, why: 'diffusion evens things out; it can\'t push glucose above the outside level' }
+      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP', seen: function (run) { return run.counts[run.dur]['G|in'] ? '<strong>Glucose moved in</strong> through the transporters, from more to less, with no ATP in the cell.' : '<strong>No glucose moved:</strong> with no transporters, the bilayer blocked it.'; } },
+      { q: 'With plenty of glucose transporters, glucose inside will rise until…', opts: ['inside and outside are about equal (about 50 each)', 'all 100 are inside'], ans: 0, why: 'diffusion evens things out; it can\'t push glucose above the outside level', seen: function (run) { var c = run.counts[run.dur]; return c['G|in'] >= 40 ? '<strong>Glucose evened out</strong>, close to half inside and half outside.' : '<strong>Glucose was still moving in</strong>, heading toward half and half. It never got above the outside amount.'; } }
     ],
     build: function () {
       return slider('l3-g', 'Glucose transporters (2 points each)', 0, 5, 1, 0) + slider('l3-a', 'Aquaporins, water channels (1 point each)', 0, 5, 1, 0) +
@@ -720,6 +762,7 @@
     budget: function () { var c = this.cost(); return 'Build points used: ' + c + ' of 10' + (c > 10 ? ' (over budget)' : ''); },
     prot: function () { return protList([['G', num('l3-g')], ['NaL', num('l3-na')], ['A', num('l3-a')], ['KL', num('l3-k')]]); },
     cfg: function (seed) { return { seed: seed, dur: 60, proteins: this.prot(), particles: [{ s: 'G', side: 'out', n: 100 }, { s: 'Na', side: 'out', n: 50 }, { s: 'Na', side: 'in', n: 8 }, { s: 'K', side: 'out', n: 8 }, { s: 'K', side: 'in', n: 50 }] }; },
+    even: 50, evenLabel: 'evened out (50 of 100)',
     track: [{ k: 'G|in', label: 'Glucose inside', max: 100 }, { k: 'Na|in', label: 'Na⁺ inside', max: 100 }, { k: 'K|in', label: 'K⁺ inside', max: 100 }],
     preview: function () { previewLive(this.cfg(3), 'Outside: 100 glucose (G), 50 sodium ions, 8 potassium ions. Inside: 8 sodium ions, 50 potassium ions. ' + protText(this.prot())); },
     validate: function () { var c = this.cost(); if (c > 10) return 'That build costs ' + c + ' points. You have 10.'; },
@@ -773,7 +816,7 @@
     title: 'Pump it uphill',
     mission: '<p>Nerve cells keep sodium (Na⁺) <strong>low inside</strong> and potassium (K⁺) <strong>high inside</strong>. That difference is what lets them send signals. This cell starts even (50 of each ion on each side), and its membrane has leak channels that let ions run downhill. <strong>Sodium-potassium pumps</strong> push ions uphill, and every pump cycle uses one ATP.</p><p><strong>Mission:</strong> after 60 seconds, have <strong>15 or fewer Na⁺ inside</strong> and <strong>65 or more K⁺ inside</strong>, without running out of ATP.</p>',
     predict: [
-      { q: 'Once the pumps have made the difference, will they keep using ATP?', opts: ['Yes, because the leaks keep letting ions back downhill', 'No, once the difference is made it stays on its own', 'Only if more Na⁺ is added'], ans: 0, why: 'leaks never stop, so pumps must keep working (and spending ATP) just to hold the difference' }
+      { q: 'Once the pumps have made the difference, will they keep using ATP?', opts: ['Yes, because the leaks keep letting ions back downhill', 'No, once the difference is made it stays on its own', 'Only if more Na⁺ is added'], ans: 0, why: 'leaks never stop, so pumps must keep working (and spending ATP) just to hold the difference', seen: function (run) { var a = run.counts[30].atp, b = run.counts[run.dur].atp; return run.atp0 && a > b ? '<strong>ATP kept dropping</strong> in the second half of the run, even after the difference was made.' : 'Run with pumps and ATP to see this. Watch the ATP column in the table.'; } }
     ],
     build: function () {
       return radios('l5-d', 'Which way should each pump move ions?', ['3 Na⁺ out of the cell and 2 K⁺ into the cell', '3 Na⁺ into the cell and 2 K⁺ out of the cell']) +
@@ -959,7 +1002,7 @@
 
   /* ---------- game flow ---------- */
   var N = L.length, cur = -1, baseSeed = 0;
-  var state = L.map(function () { return { att: 0, stars: 0, pred: null, done: false, fin: 0, fin2: 0, runs: 0, data: '' }; });
+  var state = L.map(function () { return { att: 0, stars: 0, pred: null, picks: null, built: false, done: false, fin: 0, fin2: 0, runs: 0, data: '' }; });
 
   function totalStars() { return state.reduce(function (a, s) { return a + s.stars; }, 0); }
   function preview() {
@@ -968,9 +1011,10 @@
     if (lv.live) lv.preview(); else { showCanvas(false); render(lv.scene(false), false); }
     $('budget').textContent = lv.budget ? lv.budget() : '';
   }
+  function focusH(id) { var h = $(id); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); try { h.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {} }
   function startLevel(i) {
     stopPlay();
-    cur = i; var lv = L[i];
+    cur = i; var lv = L[i], st = state[i];
     $('setup').hidden = true; $('game').hidden = false; $('done').hidden = true;
     $('lvl-h').textContent = 'Level ' + (i + 1) + ' of ' + N + ': ' + lv.title;
     $('progress').textContent = 'Stars so far: ' + totalStars() + ' of ' + (3 * i);
@@ -982,14 +1026,18 @@
       q.opts.forEach(function (o, k) { ph += '<label class="' + (q.opts.length === 2 ? 'inline' : 'choice') + '"><input type="radio" name="p' + i + '-' + j + '" value="' + k + '"> ' + o + '</label>'; });
       ph += '</fieldset>';
     });
-    $('predict').innerHTML = ph; $('predfb').innerHTML = '';
-    $('predict-sec').hidden = !lv.predict.length;
-    $('build-h').textContent = lv.predict.length ? '2. Build' : 'Build';
-    $('build').innerHTML = lv.build();
-    $('test').textContent = lv.live ? 'Run' : 'Test the membrane';
-    $('err').textContent = ''; $('result').innerHTML = ''; $('result').hidden = false;
-    $('datasec').hidden = true; $('graph').innerHTML = '<title id="graph-t">Live graph of counts over time</title>'; $('graphhint').hidden = false; $('post-sec').hidden = true; $('post').innerHTML = ''; $('postresult').innerHTML = ''; $('posterr').textContent = '';
-    $('test').disabled = false; $('next').hidden = true;
+    $('predict').innerHTML = ph; $('prederr').textContent = ''; $('predlocked').hidden = true; $('lockpred').hidden = false; $('lockpred').disabled = false;
+    $('build').innerHTML = lv.build(); $('builderr').textContent = ''; $('buildfb').innerHTML = ''; $('checkbuild').disabled = false; $('checkbuild').hidden = !!lv.noBuild;
+    $('runintro').innerHTML = lv.runIntro || (lv.live ? 'Press <strong>Run</strong>. Watch the molecules and the graph at the same time. You can change your build and run again.' : 'Press <strong>Test the membrane</strong> to see what happens.');
+    $('test').textContent = lv.live ? 'Run' : 'Test the membrane'; $('test').disabled = false; $('err').textContent = '';
+    $('result').innerHTML = ''; $('predreview').innerHTML = ''; $('takeaway').innerHTML = '';
+    $('datasec').hidden = true; $('graph').innerHTML = '<title id="graph-t">Live graph of counts over time</title>'; $('graphhint').hidden = false;
+    $('post-sec').hidden = true; $('post').innerHTML = ''; $('postresult').innerHTML = ''; $('posterr').textContent = ''; $('postcheck').disabled = false;
+    $('next').hidden = true;
+    $('step1').hidden = !lv.predict.length;
+    $('step2').hidden = !!lv.predict.length;
+    $('step3').hidden = true; $('step4').hidden = true;
+    $('bench').hidden = !!lv.live;
     preview();
     $('lvl-h').setAttribute('tabindex', '-1'); $('lvl-h').focus();
     window.scrollTo(0, 0);
@@ -1002,56 +1050,89 @@
   $('build').addEventListener('change', preview);
   $('start').addEventListener('click', function () { baseSeed = Math.floor(Math.random() * 1e9); startLevel(0); });
 
-  function lockPredictions(lv, st) {
-    if (st.pred !== null) return;
-    var right = 0, fb = '<div class="note"><p><strong>How your prediction' + (lv.predict.length > 1 ? 's' : '') + ' did:</strong></p><ul>';
-    lv.predict.forEach(function (q, j) {
-      var a = +pick('p' + cur + '-' + j), ok = a === q.ans; if (ok) right++;
-      fb += '<li>' + q.q + ' You said: ' + q.opts[a] + '. ' + (ok ? 'Correct' : 'Answer: ' + q.opts[q.ans]) + ', because ' + q.why + '.</li>';
-    });
-    st.pred = right;
-    if (lv.predict.length) $('predfb').innerHTML = fb + '</ul></div>';
+  $('lockpred').addEventListener('click', function () {
+    var lv = L[cur], st = state[cur];
+    if (!lv || st.pred !== null) return;
+    for (var j = 0; j < lv.predict.length; j++) if (pick('p' + cur + '-' + j) === null) { $('prederr').textContent = 'Answer prediction ' + (j + 1) + ' first. A guess is fine.'; return; }
+    $('prederr').textContent = '';
+    st.picks = lv.predict.map(function (q, j) { return +pick('p' + cur + '-' + j); });
+    st.pred = st.picks.reduce(function (a, p, j) { return a + (p === lv.predict[j].ans ? 1 : 0); }, 0);
     [].forEach.call($('predict').querySelectorAll('fieldset'), function (f) { f.disabled = true; });
+    $('lockpred').hidden = true; $('predlocked').hidden = false;
+    if (lv.noBuild) { showStep3(lv); return; }
+    $('step2').hidden = false; focusH('build-h');
+  });
+  function showStep3(lv) {
+    var st = state[cur];
+    st.built = true;
+    $('step2').hidden = !!lv.noBuild; $('step3').hidden = false; $('bench').hidden = false;
+    preview(); focusH('step3-h');
+  }
+  $('checkbuild').addEventListener('click', function () {
+    var lv = L[cur], st = state[cur];
+    if (!lv || st.done) return;
+    var bad = lv.validate && lv.validate();
+    if (bad) { $('builderr').textContent = bad; return; }
+    $('builderr').textContent = '';
+    if (lv.buildCheck) {
+      var b = lv.buildCheck();
+      st.att++;
+      $('buildfb').innerHTML = b.html;
+      if (!b.ok) return;
+    } else $('buildfb').innerHTML = '<p class="done-note">Build complete. Now run it to see whether it works.</p>';
+    $('checkbuild').hidden = true;
+    showStep3(lv);
+  });
+
+  function lockPassed() {
+    [].forEach.call($('build').querySelectorAll('input, select'), function (x) { x.disabled = true; });
+    $('test').disabled = true; $('checkbuild').disabled = true; $('next').hidden = false;
+    $('progress').textContent = 'Stars so far: ' + totalStars() + ' of ' + (3 * (cur + 1));
   }
   function passLevel(lv, st) {
     st.done = true; st.fin = lv.fin(); st.fin2 = lv.fin2 ? lv.fin2() : 0;
     var eff = lv.efficient ? lv.efficient() : st.att <= 2;
-    st.stars = 1 + (st.att === 1 ? 1 : 0) + (eff ? 1 : 0);
+    st.stars = 1 + (st.att <= 1 ? 1 : 0) + (eff ? 1 : 0);
     $('next').textContent = cur < N - 1 ? 'Go to Level ' + (cur + 2) : 'See your results and run code';
-    return '<p class="stars"><strong>' + st.stars + ' of 3 stars.</strong> Passed' + (st.att === 1 ? ' on your first try' : ' on try ' + st.att) + (lv.efficient ? (eff ? '; efficient build.' : '; for the efficiency star, use ' + lv.effText + '.') : '.') + '</p><p><strong>Big idea:</strong> ' + lv.takeaway + '</p>';
-  }
-  function lockPassed() {
-    [].forEach.call($('build').querySelectorAll('input, select'), function (x) { x.disabled = true; });
-    $('test').disabled = true; $('next').hidden = false;
-    $('progress').textContent = 'Stars so far: ' + totalStars() + ' of ' + (3 * (cur + 1));
+    return '<p class="stars"><strong>' + st.stars + ' of 3 stars.</strong> Passed' + (st.att <= 1 ? ' on your first try' : ' on try ' + st.att) + (lv.efficient ? (eff ? '; efficient build.' : '; for the efficiency star, use ' + lv.effText + '.') : '.') + '</p>';
   }
   function resultBox(pass, head, msgs, tail) {
     var h = '<div class="' + (pass ? 'pass' : 'fail') + '"><p><strong>' + head + '</strong></p>';
     msgs.forEach(function (m) { h += '<p>' + m + '</p>'; });
     return h + (tail || '') + '</div>';
   }
-  $('lvl-form').addEventListener('submit', function (e) {
-    e.preventDefault();
+  function molIcon(sym) {
+    var s = STY[sym]; if (!s) return '';
+    return '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="' + s.f + '" stroke="#1a1a1a" stroke-width="1.5"/><text x="14" y="18" text-anchor="middle" font-size="' + (s.t.length > 2 ? 8 : 10) + '" font-weight="700" font-family="Arial">' + s.t + '</text></svg>';
+  }
+  function cap1(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function reviewHTML(lv, st, run) {
+    if (!lv.predict.length || !st.picks) return '';
+    var mol = lv.predict.some(function (q) { return q.mol; });
+    var h = '<h4>Your predictions compared with what happened</h4><div class="table-wrap"><table class="review"><thead><tr><th scope="col">' + (mol ? 'Molecule' : 'Question') + '</th><th scope="col">Your prediction</th><th scope="col">What happened</th><th scope="col">Why</th></tr></thead><tbody>';
+    lv.predict.forEach(function (q, j) {
+      var p = st.picks[j], ok = p === q.ans;
+      h += '<tr><th scope="row">' + (q.mol ? '<span class="mol">' + molIcon(q.mol) + esc(q.name) + '</span>' : q.q) + '</th>' +
+        '<td><span class="chip ' + (ok ? 'yes' : 'no') + '">' + (ok ? '✓ ' : '✗ ') + q.opts[p] + '</span><span class="sr-only">' + (ok ? ' (matched)' : ' (did not match)') + '</span></td>' +
+        '<td>' + (q.seen ? q.seen(run) : cap1(q.opts[q.ans])) + '</td><td>' + cap1(q.why) + '.</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+  $('test').addEventListener('click', function () {
     var lv = L[cur], st = state[cur];
-    if (!lv || st.done) return;
-    if (st.pred === null && lv.predict.length) {
-      for (var j = 0; j < lv.predict.length; j++) if (pick('p' + cur + '-' + j) === null) { $('err').textContent = 'Make your prediction first (question ' + (j + 1) + '). A guess is fine.'; return; }
-    }
+    if (!lv || st.done || !st.built) return;
     var bad = lv.validate && lv.validate();
     if (bad) { $('err').textContent = bad; return; }
     $('err').textContent = '';
-    lockPredictions(lv, st);
     st.runs++;
     var run = null, r;
     if (lv.live) {
-      if (lv.broken && lv.broken()) r = lv.test(null);
-      else {
-        run = lv.run ? lv.run() : simulate(lv.cfg((baseSeed + cur * 7919 + st.runs * 131) >>> 0));
-        if (run.kind !== 'osmo') { var c = lv.cfg(0); run.split = c.split; run.labels = c.labels; }
-        r = lv.test(run);
-      }
+      run = lv.run ? lv.run() : simulate(lv.cfg((baseSeed + cur * 7919 + st.runs * 131) >>> 0));
+      if (run.kind !== 'osmo') { var c = lv.cfg(0); run.split = c.split; run.labels = c.labels; }
+      run.even = lv.even || 0; run.evenLabel = lv.evenLabel;
+      r = lv.test(run);
     } else r = lv.test();
-    var h;
+    var h, tail = '';
     if (r.post) {
       h = resultBox(true, 'Run ' + st.runs + ' finished.', r.msg);
       var qs = lv.post(run), ph = '';
@@ -1064,36 +1145,28 @@
       $('post').innerHTML = ph; $('postresult').innerHTML = ''; $('posterr').textContent = '';
       st.data = dataText(run, lv.track);
     } else {
-      st.att++;
-      var tail = '';
+      if (!lv.buildCheck) st.att++;
       if (r.pass) { tail = passLevel(lv, st); if (run) st.data = dataText(run, lv.track); }
-      else tail = '<p>Change your build and run again.</p>';
-      h = resultBox(r.pass, (lv.live ? 'Try ' : 'Test ') + st.att + ': ' + (r.pass ? 'Passed!' : 'Not yet.'), r.msg, tail);
+      else tail = '<p>Change your build in Step 2 and run again.</p>';
+      h = resultBox(r.pass, (lv.live ? 'Run ' + st.runs : 'Test ' + st.att) + ': ' + (r.pass ? 'Passed!' : 'Not yet.'), r.msg, tail);
     }
     $('result').innerHTML = h;
+    $('predreview').innerHTML = reviewHTML(lv, st, run);
+    $('takeaway').innerHTML = st.done ? '<div class="note"><p><strong>Big idea:</strong> ' + lv.takeaway + '</p></div>' : '';
     var lvl = cur;
     function reveal() {
       if (lvl !== cur) return;
-      $('result').hidden = false; $('predfb').hidden = false;
-      if (r.post) $('post-sec').hidden = false;
+      $('step4').hidden = false;
+      $('post-sec').hidden = !r.post;
       if (st.done) lockPassed();
     }
+    $('step4').hidden = true;
     if (run) {
-      $('result').hidden = true; $('post-sec').hidden = true; $('predfb').hidden = true;
-      $('diacap').textContent = 'Live view of run ' + st.runs + '. Counts appear in the data table below as the run plays.';
+      $('diacap').textContent = 'Live view of run ' + st.runs + '. The graph and the table fill in as the run plays.';
       playRun(run, lv.track, reveal);
       benchIntoView();
-    } else {
-      if (lv.live) { showCanvas(false); render(brokenScene(lv.broken()), true); $('datasec').hidden = true; }
-      else render(lv.scene(true), true);
-      reveal();
-    }
+    } else { render(lv.scene(true), true); reveal(); }
   });
-  function brokenScene(b) {
-    var sc = { seed: 3, proteins: [], broken: b, out: { O2: 5, St: 3, G: 4, Na: 4, Pr: 1 }, in: { CO2: 4 } };
-    sc.cap = 'The bilayer fell apart where tails touched water. ' + legendText(sc);
-    return sc;
-  }
   $('postcheck').addEventListener('click', function () {
     var lv = L[cur], st = state[cur];
     if (!lv || !lv.curPost || st.done) return;
@@ -1103,11 +1176,12 @@
     var right = 0, h = '';
     lv.curPost.forEach(function (q, k) {
       var ok = +pick('q' + cur + '-' + k) === q.ans; if (ok) right++;
-      h += '<p>Question ' + (k + 1) + ': ' + (ok ? 'correct, because ' + q.why + '.' : 'not quite. Look at your data table again.') + '</p>';
+      h += '<p>Question ' + (k + 1) + ': ' + (ok ? 'correct, because ' + q.why + '.' : 'not quite. Look at your graph and table again.') + '</p>';
     });
     var pass = right === lv.curPost.length;
     $('postresult').innerHTML = resultBox(pass, 'Check ' + st.att + ': ' + right + ' of ' + lv.curPost.length + ' correct.', [], h + (pass ? passLevel(lv, st) : '<p>Change your answers and check again. You can also run the experiment again for new data.</p>'));
     if (pass) {
+      $('takeaway').innerHTML = '<div class="note"><p><strong>Big idea:</strong> ' + lv.takeaway + '</p></div>';
       lockPassed();
       [].forEach.call($('post').querySelectorAll('fieldset'), function (f) { f.disabled = true; });
       $('postcheck').disabled = true;
