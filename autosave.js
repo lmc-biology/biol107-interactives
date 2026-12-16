@@ -4,7 +4,8 @@
    browser, it replays those steps, so the student lands exactly where they left off
    (same rolls, same run code). Nothing leaves the device. */
 (function () {
-  var KEY = 'biol107:' + (location.pathname.split('/').pop() || 'index') + ':v1';
+  var VER = document.querySelector('meta[name="autosave-version"]');
+  var KEY = 'biol107:' + (location.pathname.split('/').pop() || 'index') + ':' + (VER ? VER.getAttribute('content') : 'v1');
   var SKIP = { copy: 1, checkbtn: 1, checkin: 1, copytext: 1, 'as-reset': 1 };
   var store = null;
   try { store = window.localStorage; store.setItem(KEY + ':t', '1'); store.removeItem(KEY + ':t'); } catch (e) { store = null; }
