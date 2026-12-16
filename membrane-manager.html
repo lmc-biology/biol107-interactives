@@ -51,7 +51,13 @@
   .fig figcaption { font-size: 0.95rem; margin-top: 6px; }
   .simbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
   .clock { font-weight: 700; font-variant-numeric: tabular-nums; }
-  #graph { display: block; width: 100%; max-width: 720px; height: auto; }
+  .bench { position: relative; left: 50%; transform: translateX(-50%); width: min(1200px, calc(100vw - 24px)); margin: 14px 0; }
+  .bench-grid { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  @media (min-width: 900px) { .bench-grid.two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } }
+  .bench .fig { margin: 0; }
+  .hint { font-size: 0.95rem; margin: 6px 4px; }
+  .graphpane #graph { max-width: 520px; margin: 0 auto; }
+  #graph { display: block; width: 100%; height: auto; }
   .sort-item { margin: 10px 0; }
   .sort-item label { display: block; font-weight: 700; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -79,16 +85,6 @@
   <h2 id="lvl-h">Level</h2>
   <p id="progress" class="stars"></p>
   <div id="mission" class="note"></div>
-  <figure class="fig">
-    <canvas id="sim" width="800" height="360" role="img" aria-labelledby="diacap" hidden></canvas>
-    <svg id="dia" viewBox="0 0 800 320" role="img" aria-labelledby="diacap"></svg>
-    <div class="simbar" id="simbar" hidden>
-      <span class="clock" id="clock">Time: 0 s</span>
-      <button id="skip" type="button" class="secondary">Skip to the end</button>
-    </div>
-    <figcaption id="diacap"></figcaption>
-  </figure>
-  <p id="simstatus" class="sr-only" aria-live="polite"></p>
   <form id="lvl-form" novalidate>
     <div id="predict-sec">
       <h3>1. Predict</h3>
@@ -101,11 +97,24 @@
     <p id="err" class="err" role="alert"></p>
     <button id="test" type="submit">Run</button>
   </form>
-  <div id="datasec" hidden>
-    <h3>Your data</h3>
-    <svg id="graph" viewBox="0 0 720 230" role="img" aria-labelledby="graph-t"><title id="graph-t">Graph of the counts in the data table over time</title></svg>
-    <div class="table-wrap"><table id="data"></table></div>
-  </div>
+  <section id="bench" class="bench" aria-label="Simulation and live graph">
+    <div class="bench-grid" id="benchgrid">
+      <figure class="fig">
+        <canvas id="sim" width="800" height="360" role="img" aria-labelledby="diacap" hidden></canvas>
+        <svg id="dia" viewBox="0 0 800 320" role="img" aria-labelledby="diacap"></svg>
+        <div class="simbar" id="simbar" hidden>
+          <span class="clock" id="clock">Time: 0 s</span>
+          <button id="skip" type="button" class="secondary">Skip to the end</button>
+        </div>
+        <figcaption id="diacap"></figcaption>
+      </figure>
+      <div class="fig graphpane" id="graphpane">
+        <svg id="graph" viewBox="0 0 460 330" role="img" aria-labelledby="graph-t"><title id="graph-t">Live graph of counts over time</title></svg>
+        <p id="graphhint" class="hint">The live graph fills in when you press <strong>Run</strong>.</p>
+      </div>
+    </div>
+  </section>
+  <p id="simstatus" class="sr-only" aria-live="polite"></p>
   <div id="result" role="status" aria-live="polite"></div>
   <div id="post-sec" hidden>
     <h3>3. Read your data</h3>
@@ -115,6 +124,10 @@
     <div id="postresult" role="status" aria-live="polite"></div>
   </div>
   <div class="row"><button id="next" type="button" hidden>Next level</button></div>
+  <div id="datasec" hidden>
+    <h3>Your data table</h3>
+    <div class="table-wrap"><table id="data"></table></div>
+  </div>
 </section>
 
 <section id="done" hidden aria-labelledby="done-h">
@@ -545,7 +558,7 @@
     return t;
   }
   function drawGraph(run, track, upto) {
-    var gx = 56, gy = 14, gw = 440, gh = 170, ser = track.filter(function (tr) { return tr.graph !== false; });
+    var gx = 48, gy = 12, gw = 396, gh = 210, ser = track.filter(function (tr) { return tr.graph !== false; });
     var ymax = run.kind === 'osmo' ? 160 : 0;
     if (!ymax) ser.forEach(function (tr) { ymax = Math.max(ymax, tr.max || 0); });
     ymax = ymax || 10;
@@ -565,15 +578,16 @@
         if (run.kind === 'osmo' && run.burstAt !== null && k >= run.burstAt) break;
       }
       s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + LINE[i] + '" stroke-width="3" stroke-dasharray="' + DASH[i].join(' ') + '"/>';
-      s += '<line x1="' + (gx + gw + 10) + '" x2="' + (gx + gw + 34) + '" y1="' + (gy + 10 + i * 20) + '" y2="' + (gy + 10 + i * 20) + '" stroke="' + LINE[i] + '" stroke-width="3" stroke-dasharray="' + DASH[i].join(' ') + '"/><text x="' + (gx + gw + 38) + '" y="' + (gy + 14 + i * 20) + '" font-size="12" font-family="Arial">' + tr.label + '</text>';
+      var ly = gy + gh + 54 + Math.floor(i / 2) * 20, lx = gx + (i % 2) * 200;
+      s += '<line x1="' + lx + '" x2="' + (lx + 30) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + LINE[i] + '" stroke-width="3" stroke-dasharray="' + DASH[i].join(' ') + '"/><text x="' + (lx + 38) + '" y="' + (ly + 5) + '" font-size="14" font-family="Arial">' + tr.label + '</text>';
     });
     $('graph').innerHTML = s;
   }
-  function stopPlay() { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } $('simbar').hidden = true; }
+  function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } $('skip').hidden = true; if (!keep) $('simbar').hidden = true; }
   function playRun(run, track, onDone) {
     stopPlay();
     var p = { run: run, t0: null, raf: 0, lastMark: -1 };
-    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false;
+    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false; $('skip').hidden = false; $('graphhint').hidden = true;
     var realDur = run.kind === 'osmo' ? 12 : run.dur / SPEED;
     function show(t) {
       drawRunFrame(run, t);
@@ -584,7 +598,7 @@
         $('simstatus').textContent = 'At ' + mark + ' ' + (unit(run) === 's' ? 'seconds' : 'minutes') + ': ' + track.map(function (tr) { return tr.label + ' ' + seriesVal(run, tr, mark); }).join(', ') + '.';
       } else if (run.kind === 'osmo') drawGraph(run, track, t);
     }
-    function finish() { show(run.dur); stopPlay(); onDone(); }
+    function finish() { show(run.dur); stopPlay(true); $('clock').textContent = 'Finished (' + run.dur + ' ' + (unit(run) === 's' ? 'seconds' : 'minutes') + '). Your results are just below.'; onDone(); }
     p.finish = finish;
     if (reduce) { finish(); return; }
     function tick(ts) {
@@ -597,7 +611,8 @@
     show(0); p.raf = requestAnimationFrame(tick);
   }
   $('skip').addEventListener('click', function () { if (PLAY && PLAY.finish) PLAY.finish(); });
-  function showCanvas(on) { $('sim').hidden = !on; $('dia').style.display = on ? 'none' : ''; }
+  function showCanvas(on) { $('sim').hidden = !on; $('dia').style.display = on ? 'none' : ''; $('graphpane').hidden = !on; $('benchgrid').className = 'bench-grid' + (on ? ' two' : ''); }
+  function benchIntoView() { var b = $('bench'), blk = b.offsetHeight > window.innerHeight * 0.85 ? 'start' : 'center'; try { b.scrollIntoView({ block: blk, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { b.scrollIntoView(); } }
   function osmoRun(s, aq) {
     var Veq = s <= 0.05 ? 9 : 0.4 + 0.6 * 0.9 / s, tau = 4 / (1 + aq), step = 0.05, V = [], burstAt = null;
     for (var t = 0; t <= 10 + 1e-9; t += step) {
@@ -973,7 +988,7 @@
     $('build').innerHTML = lv.build();
     $('test').textContent = lv.live ? 'Run' : 'Test the membrane';
     $('err').textContent = ''; $('result').innerHTML = ''; $('result').hidden = false;
-    $('datasec').hidden = true; $('post-sec').hidden = true; $('post').innerHTML = ''; $('postresult').innerHTML = ''; $('posterr').textContent = '';
+    $('datasec').hidden = true; $('graph').innerHTML = '<title id="graph-t">Live graph of counts over time</title>'; $('graphhint').hidden = false; $('post-sec').hidden = true; $('post').innerHTML = ''; $('postresult').innerHTML = ''; $('posterr').textContent = '';
     $('test').disabled = false; $('next').hidden = true;
     preview();
     $('lvl-h').setAttribute('tabindex', '-1'); $('lvl-h').focus();
@@ -1067,6 +1082,7 @@
       $('result').hidden = true; $('post-sec').hidden = true; $('predfb').hidden = true;
       $('diacap').textContent = 'Live view of run ' + st.runs + '. Counts appear in the data table below as the run plays.';
       playRun(run, lv.track, reveal);
+      benchIntoView();
     } else {
       if (lv.live) { showCanvas(false); render(brokenScene(lv.broken()), true); $('datasec').hidden = true; }
       else render(lv.scene(true), true);
