@@ -731,14 +731,14 @@
     ],
     build: function () { return '<p>Nothing to build on this level. The membranes are bare bilayers. Press <strong>Run</strong> to start the experiment. You can run it again for a second set of data.</p>'; },
     cfg: function (seed) { return { seed: seed, dur: 60, split: true, labels: ['Cell A', 'Cell B'], particles: [{ s: 'O2', g: 'Aa', side: 'out', n: 30 }, { s: 'O2', g: 'Bb', side: 'out', n: 120 }] }; },
-    track: [{ k: 'Aa|in', label: 'Cell A: O₂ inside', max: 120 }, { k: 'Bb|in', label: 'Cell B: O₂ inside', max: 120 }, { k: 'Bb|out', label: 'Cell B: O₂ outside', max: 120 }],
+    track: [{ k: 'Aa|in', label: 'Cell A: O₂ inside', max: 80 }, { k: 'Bb|in', label: 'Cell B: O₂ inside', max: 80 }],
     preview: function () { var c = this.cfg(2); previewLive(c, 'Two cells side by side, separated by a wall. Cell A has 30 oxygen molecules outside; Cell B has 120 outside. Neither has any inside.'); },
     test: function (run) { return { pass: false, post: true, msg: ['The experiment is done. Look at your table and graph, then answer the questions below.'] }; },
     post: function (run) {
       var a10 = run.counts[10]['Aa|in'], b10 = run.counts[10]['Bb|in'], bi = run.counts[60]['Bb|in'], bo = run.counts[60]['Bb|out'];
       return [
         { q: 'In your data, which cell gained more O₂ inside in the first 10 seconds? (Cell A: ' + a10 + ', Cell B: ' + b10 + ')', opts: ['Cell A', 'Cell B', 'About the same'], ans: Math.abs(a10 - b10) <= 2 ? 2 : (a10 > b10 ? 0 : 1), why: 'a bigger concentration difference means more molecules hit the membrane each second, so diffusion is faster' },
-        { q: 'At 60 seconds, Cell B had ' + bi + ' inside and ' + bo + ' outside. What best describes Cell B by then?', opts: ['The two sides were about even, but O₂ kept crossing both ways', 'All the O₂ was moving inside', 'O₂ had stopped crossing the membrane'], ans: 0, why: 'at equilibrium molecules still cross, but about as many go in as come out, so the counts stop changing much (dynamic equilibrium)' }
+        { q: 'By 60 seconds, Cell B had ' + bi + ' of its 120 O₂ inside (about half). What best describes Cell B by then?', opts: ['The two sides were about even, but O₂ kept crossing both ways', 'All the O₂ was moving inside', 'O₂ had stopped crossing the membrane'], ans: 0, why: 'at equilibrium molecules still cross, but about as many go in as come out, so the counts stop changing much (dynamic equilibrium)' }
       ];
     },
     fin: function () { return 0; },
