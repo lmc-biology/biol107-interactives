@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membrane Manager</title>
+<style>
+  :root { --ink: #1a1a1a; --accent: #0b5394; --line: #8a8a8a; --soft: #eef3f8; --warn: #7a2e00; --ok: #1d5e2a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: var(--ink); font: 17px/1.55 Arial, Helvetica, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.6rem; margin: 0.4em 0; }
+  h2 { font-size: 1.3rem; margin-top: 1.6em; }
+  h3 { font-size: 1.1rem; margin: 1.2em 0 0.4em; }
+  a { color: var(--accent); }
+  .note { background: var(--soft); border-left: 5px solid var(--accent); padding: 10px 14px; margin: 12px 0; }
+  .note p { margin: 0.4em 0; }
+  .pass { border-left: 5px solid var(--ok); background: #eaf5ec; padding: 10px 14px; margin: 12px 0; }
+  .fail { border-left: 5px solid var(--warn); background: #fbefe6; padding: 10px 14px; margin: 12px 0; }
+  .pass p, .fail p { margin: 0.4em 0; }
+  button { font: inherit; background: var(--accent); color: #ffffff; border: 2px solid var(--accent); border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button.secondary { background: #ffffff; color: var(--accent); }
+  button:disabled { background: #d9d9d9; border-color: #8a8a8a; color: #3a3a3a; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 12px 0; padding: 10px 14px; }
+  fieldset:disabled { background: #f4f4f4; }
+  legend { font-weight: 700; padding: 0 4px; }
+  label { cursor: pointer; }
+  .choice { display: block; margin: 6px 0; }
+  .inline { display: inline-block; margin: 4px 18px 4px 0; }
+  .ctl { margin: 10px 0; }
+  .ctl label { display: block; }
+  input[type=range] { width: min(360px, 100%); vertical-align: middle; }
+  select { font: inherit; padding: 4px; max-width: 100%; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+  caption { text-align: left; font-weight: 700; padding: 4px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  td.num { text-align: right; white-space: nowrap; }
+  textarea { width: 100%; font: 15px/1.4 "Courier New", monospace; }
+  .code { font-family: "Courier New", monospace; font-size: 1.1rem; font-weight: 700; word-break: break-all; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .err { color: #9b1c1c; font-weight: 700; }
+  .budget { font-weight: 700; }
+  .stars { font-size: 1.05rem; }
+  .fig { margin: 12px 0; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #ffffff; }
+  .fig svg { display: block; width: 100%; height: auto; }
+  .fig figcaption { font-size: 0.95rem; margin-top: 6px; }
+  .sort-item { margin: 10px 0; }
+  .sort-item label { display: block; font-weight: 700; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #lvl-h:focus, #done-h:focus { outline: none; }
+</style>
+<script src="autosave.js?v=1"></script>
+</head>
+<body>
+<main>
+<h1>Membrane Manager</h1>
+<p>You are in charge of a cell's plasma membrane, the thin layer that decides what gets in and what gets out. In 8 levels you will build a membrane, feed a cell, balance its water, pump ions, pass hormone messages, block a virus, and help a Lake Michigan fish handle warmer water. It takes about 30 minutes.</p>
+<div class="note">
+  <p><strong>How each level works.</strong> Read the mission, make a prediction (a guess is fine, and it does not cost you stars), build your membrane, then press <strong>Test</strong>. If the cell doesn't survive, change your build and test again.</p>
+  <p><strong>Stars.</strong> You earn up to 3 stars per level: 1 for passing, 1 for passing on your first test, and 1 for an efficient build (or, on levels with no build cost, for passing within two tests).</p>
+  <p>This is a simplified model for learning. The numbers are made up to show real patterns.</p>
+</div>
+
+<section id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h">Start</h2>
+  <p>Your quiz asks for your run code at the end.</p>
+  <div class="row"><button id="start" type="button">Start Level 1</button></div>
+</section>
+
+<section id="game" hidden aria-labelledby="lvl-h">
+  <h2 id="lvl-h">Level</h2>
+  <p id="progress" class="stars"></p>
+  <div id="mission" class="note"></div>
+  <figure class="fig">
+    <svg id="dia" viewBox="0 0 800 320" role="img" aria-labelledby="diacap"></svg>
+    <figcaption id="diacap"></figcaption>
+  </figure>
+  <form id="lvl-form" novalidate>
+    <div id="predict-sec">
+      <h3>1. Predict</h3>
+      <div id="predict"></div>
+      <div id="predfb"></div>
+    </div>
+    <h3 id="build-h">2. Build</h3>
+    <div id="build"></div>
+    <p id="budget" class="budget"></p>
+    <p id="err" class="err" role="alert"></p>
+    <button id="test" type="submit">Test the membrane</button>
+  </form>
+  <div id="result" role="status" aria-live="polite"></div>
+  <div class="row"><button id="next" type="button" hidden>Next level</button></div>
+</section>
+
+<section id="done" hidden aria-labelledby="done-h">
+  <h2 id="done-h">Finished: your run code</h2>
+  <p id="final-stars" class="stars"></p>
+  <p>Your run code: <span id="code" class="code"></span></p>
+  <p>Copy the text below into your quiz. It holds your run code and a summary of every level.</p>
+  <label for="copytext" class="sr-only">Your results as text</label>
+  <textarea id="copytext" rows="16" readonly></textarea>
+  <div class="row"><button id="copy" type="button" class="secondary">Copy my results</button> <span id="copied" role="status"></span></div>
+</section>
+
+<section aria-labelledby="check-h">
+  <h2 id="check-h">For instructors: check a run code</h2>
+  <p>Paste a student's run code to see their level-by-level record.</p>
+  <div class="row">
+    <label for="checkin">Run code</label>
+    <input id="checkin" type="text" autocomplete="off" spellcheck="false" style="font: inherit; padding: 6px; min-width: 16em;">
+    <button id="checkbtn" type="button" class="secondary">Check</button>
+  </div>
+  <div id="checkout" role="status" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function num(id) { var e = $(id); return e ? +e.value : 0; }
+  function pick(name) { var x = document.querySelector('input[name="' + name + '"]:checked'); return x ? x.value : null; }
+  function slider(id, label, min, max, step, val, suffix, dec) {
+    return '<div class="ctl"><label for="' + id + '">' + label + ': <output id="' + id + '-o" for="' + id + '">' + fmtVal(val, suffix, dec) + '</output></label>' +
+      '<input id="' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" data-suffix="' + esc(suffix || '') + '" data-dec="' + (dec || 0) + '"></div>';
+  }
+  function fmtVal(v, suffix, dec) { return (+v).toFixed(dec || 0) + (suffix || ''); }
+  function radios(name, legend, opts) {
+    var h = '<fieldset><legend>' + legend + '</legend>';
+    opts.forEach(function (o, i) { h += '<label class="choice"><input type="radio" name="' + name + '" value="' + i + '"> ' + o + '</label>'; });
+    return h + '</fieldset>';
+  }
+
+  /* ---------- drawing ---------- */
+  var SP = {
+    O2: { t: 'O₂', r: 11, f: '#ffffff' }, CO2: { t: 'CO₂', r: 14, f: '#eeeeee' }, St: { t: 'St', r: 12, f: '#fff3c4' },
+    G: { t: 'G', r: 12, f: '#fde3cc' }, Na: { t: 'Na⁺', r: 12, f: '#e3d4f0' }, K: { t: 'K⁺', r: 12, f: '#d4ecd9' },
+    Pr: { t: 'Pro', r: 18, f: '#e2e2e2' }, W: { t: 'W', r: 9, f: '#cfe3f7' }, Ins: { t: 'Ins', r: 14, f: '#fff3c4' },
+    V: { t: 'Virus', r: 19, f: '#f6d5d5', dash: 1 }, Ab: { t: 'Ab', r: 11, f: '#efd6e9' }
+  };
+  var SPNAME = { O2: 'oxygen (O₂)', CO2: 'carbon dioxide (CO₂)', St: 'steroid hormone (St)', G: 'glucose (G)', Na: 'sodium ions (Na⁺)', K: 'potassium ions (K⁺)', Pr: 'protein (Pro)', W: 'water (W)', Ins: 'insulin (Ins)', V: 'viruses', Ab: 'antibodies (Ab)' };
+  var PR = { G: 'GLUT', A: 'AQP', NaC: 'Na ch', KC: 'K ch', P: 'Pump', L: 'Leak', R: 'Rec', C: 'Chan' };
+  var PRNAME = { G: 'glucose transporter', A: 'aquaporin (water channel)', NaC: 'sodium channel', KC: 'potassium channel', P: 'sodium-potassium pump', L: 'leak channel', R: 'receptor', C: 'channel' };
+  var MT = 120, MB = 200, anim = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function pt(sym, x, y, id) {
+    var s = SP[sym];
+    return '<g class="pt" ' + (id ? 'id="' + id + '" ' : '') + 'transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><circle r="' + s.r + '" fill="' + s.f + '" stroke="#1a1a1a" stroke-width="1.5"' + (s.dash ? ' stroke-dasharray="4 3"' : '') + '/>' +
+      '<text text-anchor="middle" y="4" font-size="' + (s.t.length > 3 ? 9 : 11) + '" font-weight="700" fill="#1a1a1a" font-family="Arial">' + s.t + '</text></g>';
+  }
+  function lipid(x, y, up, wobble) {
+    // head at (x,y); tails go down if up=false (head on top), up if up=true
+    var d = up ? -1 : 1, w = wobble || 0;
+    return '<line x1="' + (x - 3) + '" y1="' + y + '" x2="' + (x - 3 + w) + '" y2="' + (y + d * 30) + '" stroke="#8a6d3b" stroke-width="2"/>' +
+      '<line x1="' + (x + 3) + '" y1="' + y + '" x2="' + (x + 3 + w) + '" y2="' + (y + d * 30) + '" stroke="#8a6d3b" stroke-width="2"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#9cc3e6" stroke="#0b5394" stroke-width="1.5"/>';
+  }
+  function drawMem(sc) {
+    var r = rng(sc.seed || 7), s = '', px = [];
+    s += '<rect width="800" height="320" fill="#ffffff"/><rect width="800" height="' + MT + '" fill="#f1f6fb"/><rect y="' + MB + '" width="800" height="' + (320 - MB) + '" fill="#fbf6ec"/>';
+    s += '<text x="10" y="20" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a">Outside the cell (watery)</text>';
+    s += '<text x="10" y="312" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a">Inside the cell: cytoplasm (watery)</text>';
+    var prot = sc.proteins || [];
+    prot.forEach(function (p, i) { px.push(Math.round(800 * (i + 1) / (prot.length + 1))); });
+    function near(x) { for (var i = 0; i < px.length; i++) if (Math.abs(px[i] - x) < 26) return true; return false; }
+    for (var x = 10; x < 800; x += 16) {
+      if (near(x)) continue;
+      var wo = sc.broken === 'out' || sc.broken === 'both', wi = sc.broken === 'in' || sc.broken === 'both';
+      s += wo ? lipid(x, MT + 36 + (r() * 10 - 5), true, r() * 16 - 8) : lipid(x, MT + 6, false);
+      s += wi ? lipid(x, MB - 36 + (r() * 10 - 5), false, r() * 16 - 8) : lipid(x, MB - 6, true);
+    }
+    prot.forEach(function (p, i) {
+      var x = px[i];
+      if (p.t === 'P') s += '<rect x="' + (x - 21) + '" y="' + (MT - 8) + '" width="42" height="' + (MB - MT + 16) + '" rx="12" fill="#f5e1b8" stroke="#7a4f00" stroke-width="2.5"/>';
+      else s += '<rect x="' + (x - 18) + '" y="' + (MT - 6) + '" width="36" height="' + (MB - MT + 12) + '" rx="6" fill="#dce8f5" stroke="#0b5394" stroke-width="2"/>';
+      if (p.t === 'R') {
+        var slot = p.slot || 'sq';
+        if (slot === 'sq') s += '<rect x="' + (x - 9) + '" y="' + (MT - 6) + '" width="18" height="16" fill="#ffffff" stroke="#0b5394" stroke-width="2"/>';
+        else if (slot === 'ci') s += '<circle cx="' + x + '" cy="' + (MT + 2) + '" r="9" fill="#ffffff" stroke="#0b5394" stroke-width="2"/>';
+        else s += '<polygon points="' + (x - 11) + ',' + (MT - 6) + ' ' + (x + 11) + ',' + (MT - 6) + ' ' + x + ',' + (MT + 12) + '" fill="#ffffff" stroke="#0b5394" stroke-width="2"/>';
+      }
+      s += '<text x="' + x + '" y="' + ((MT + MB) / 2 + 8) + '" text-anchor="middle" font-size="' + (PR[p.t].length > 4 ? 10 : 11) + '" font-weight="700" font-family="Arial" fill="#1a1a1a">' + (p.label || PR[p.t]) + '</text>';
+    });
+    if (sc.broken) s += '<text x="400" y="' + ((MT + MB) / 2 + 5) + '" text-anchor="middle" font-size="16" font-weight="700" font-family="Arial" fill="#7a2e00" stroke="#ffffff" stroke-width="4" paint-order="stroke">Tails touching water: the layer falls apart</text>';
+    if (sc.extra) s += sc.extra;
+    // particles
+    var parts = [], k = 0;
+    var taken = [];
+    function place(side, sym) {
+      var y0 = side === 'out' ? 34 : MB + 18, y1 = side === 'out' ? MT - 22 : 290, x, y, tries = 0, ok;
+      do {
+        x = 30 + r() * 740; y = y0 + r() * (y1 - y0); ok = true;
+        for (var i = 0; i < taken.length; i++) if (Math.abs(taken[i][0] - x) < 34 && Math.abs(taken[i][1] - y) < 30) { ok = false; break; }
+      } while (!ok && ++tries < 60);
+      taken.push([x, y]);
+      return { sym: sym, side: side, x: x, y: y, id: 'p' + (k++) };
+    }
+    ['out', 'in'].forEach(function (side) {
+      var o = sc[side] || {};
+      Object.keys(o).forEach(function (sym) { for (var i = 0; i < o[sym]; i++) parts.push(place(side, sym)); });
+    });
+    // assign flows
+    var moves = [];
+    (sc.flows || []).forEach(function (f) {
+      var from = f.dir === 'in' ? 'out' : 'in', n = 0, ports = [];
+      prot.forEach(function (p, i) { if (p.t === f.via) ports.push(px[i]); });
+      parts.forEach(function (p) {
+        if (n >= f.n || p.sym !== f.s || p.side !== from || p.moving) return;
+        p.moving = true;
+        var gx = ports.length ? ports[n % ports.length] : 40 + r() * 720;
+        var end = place(f.dir === 'in' ? 'in' : 'out', f.s);
+        moves.push({ id: p.id, pts: [[p.x, p.y], [gx, f.dir === 'in' ? MT - 14 : MB + 14], [gx, f.dir === 'in' ? MB + 14 : MT - 14], [end.x, end.y]], delay: (n * 0.12 + r() * 0.15) });
+        n++;
+      });
+    });
+    parts.forEach(function (p) { s += pt(p.sym, p.x, p.y, p.id); });
+    return { svg: s, moves: moves };
+  }
+  function drawCell(sc) {
+    var s = '<rect width="800" height="320" fill="#f1f6fb"/>', R0 = 62;
+    s += '<text x="10" y="22" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a">Salt in the solution outside the cell: ' + sc.salt.toFixed(1) + '%</text>';
+    s += '<circle cx="400" cy="165" r="' + R0 + '" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 5"/>';
+    s += '<text x="400" y="' + (165 + R0 + 18) + '" text-anchor="middle" font-size="12" font-family="Arial" fill="#1a1a1a">dashed circle = normal size</text>';
+    var r = rng(11), parts = '';
+    for (var i = 0; i < 14; i++) { var a = r() * 6.283, d = 120 + r() * 140; parts += pt('W', 400 + Math.cos(a) * d * 1.8, 165 + Math.sin(a) * d * 0.55, 'w' + i); }
+    s += parts;
+    s += '<g id="cellg"></g>';
+    s += '<text id="cellt" x="790" y="308" text-anchor="end" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a"></text>';
+    return { svg: s, moves: [] };
+  }
+  function cellShape(V, burst, aq) {
+    var R0 = 62, rad = R0 * Math.cbrt(Math.min(V, 1.6)), s = '';
+    if (burst) {
+      for (var i = 0; i < 9; i++) { var a = i * 0.698, x = 400 + Math.cos(a) * (R0 * 1.5), y = 165 + Math.sin(a) * (R0 * 1.3); s += '<path d="M' + (x - 14) + ',' + y + ' q14,-14 28,0" fill="none" stroke="#9b1c1c" stroke-width="3"/>'; }
+      s += '<text x="400" y="170" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial" fill="#9b1c1c">Burst!</text>';
+      return s;
+    }
+    s += '<circle cx="400" cy="165" r="' + rad.toFixed(1) + '" fill="#f2c4c4" stroke="#8a1f1f" stroke-width="3"/>';
+    for (var j = 0; j < aq * 2; j++) { var b = j * 6.283 / (aq * 2); s += '<rect x="' + (400 + Math.cos(b) * rad - 4).toFixed(1) + '" y="' + (165 + Math.sin(b) * rad - 4).toFixed(1) + '" width="8" height="8" fill="#9cc3e6" stroke="#0b5394"/>'; }
+    s += '<text x="400" y="170" text-anchor="middle" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a">red blood cell</text>';
+    return s;
+  }
+  function drawGauge(sc) {
+    var s = '<rect width="800" height="320" fill="#ffffff"/>', x0 = 250, w = 500;
+    s += '<text x="' + (x0 + w * 0.5) + '" y="22" text-anchor="middle" font-size="13" font-weight="700" font-family="Arial" fill="#1d5e2a">just-right zone</text>';
+    s += '<rect x="' + (x0 + w * 0.35) + '" y="30" width="' + (w * 0.30) + '" height="' + (sc.bars.length * 66) + '" fill="#dff0e2"/>';
+    s += '<text x="' + (x0 + 4) + '" y="22" font-size="13" font-family="Arial" fill="#1a1a1a">stiff (like butter)</text><text x="' + (x0 + w - 4) + '" y="22" text-anchor="end" font-size="13" font-family="Arial" fill="#1a1a1a">runny (like oil)</text>';
+    sc.bars.forEach(function (b, i) {
+      var y = 40 + i * 66;
+      s += '<text x="10" y="' + (y + 22) + '" font-size="14" font-weight="700" font-family="Arial" fill="#1a1a1a">' + esc(b.label) + '</text>';
+      s += '<text x="10" y="' + (y + 40) + '" font-size="13" font-family="Arial" fill="#1a1a1a">' + esc(b.sub) + '</text>';
+      s += '<rect x="' + x0 + '" y="' + (y + 18) + '" width="' + w + '" height="16" fill="none" stroke="#8a8a8a"/>';
+      s += '<g id="gm' + i + '" transform="translate(' + (x0 + w * 0.5) + ',' + (y + 26) + ')"><polygon points="0,-14 9,0 0,14 -9,0" fill="#0b5394" stroke="#1a1a1a"/></g>';
+    });
+    return { svg: s, moves: [] };
+  }
+  function bez(p, t) {
+    // piecewise linear through 4 points
+    var seg = t * 3, i = Math.min(2, Math.floor(seg)), u = seg - i;
+    return [p[i][0] + (p[i + 1][0] - p[i][0]) * u, p[i][1] + (p[i + 1][1] - p[i][1]) * u];
+  }
+  function render(sc, animate) {
+    if (anim) { cancelAnimationFrame(anim); anim = null; }
+    var svg = $('dia'), out;
+    if (sc.kind === 'cell') out = drawCell(sc); else if (sc.kind === 'gauge') out = drawGauge(sc); else out = drawMem(sc);
+    svg.innerHTML = out.svg;
+    $('diacap').textContent = sc.cap || '';
+    var dur = 2600, t0 = null;
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var T = animate && !reduce ? Math.min(1, (ts - t0) / dur) : 1;
+      out.moves.forEach(function (m) {
+        var u = Math.max(0, Math.min(1, (T - m.delay * 0.5) / (1 - m.delay * 0.5 + 1e-9)));
+        var p = bez(m.pts, u), g = document.getElementById(m.id);
+        if (g) g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')');
+      });
+      if (sc.kind === 'cell') {
+        var V = 1 + (sc.V - 1) * T, burst = sc.burst && T >= 1;
+        $('cellg').innerHTML = cellShape(burst ? 1 : (sc.burst ? 1 + 0.6 * T : V), burst, sc.aq);
+        $('cellt').textContent = sc.tested ? (sc.burst ? 'Cell volume: burst' : 'Cell volume: ' + Math.round(V * 100) + '% of normal') : 'Not tested yet';
+        for (var i = 0; i < 14; i++) {
+          var w = document.getElementById('w' + i); if (!w || !sc.tested || sc.V === 1) continue;
+          var a = i * 0.4488, inward = sc.V > 1, d0 = inward ? 200 : 70, d1 = inward ? 70 : 200, d = d0 + (d1 - d0) * T;
+          if (i % 2) w.setAttribute('transform', 'translate(' + (400 + Math.cos(a) * d * 1.2).toFixed(1) + ',' + (165 + Math.sin(a) * d * 0.55).toFixed(1) + ')');
+        }
+      }
+      if (sc.kind === 'gauge') sc.bars.forEach(function (b, i) {
+        var v = 50 + ((sc.tested ? b.v : 50) - 50) * T, g = document.getElementById('gm' + i);
+        if (g) g.setAttribute('transform', 'translate(' + (250 + 500 * Math.max(0, Math.min(100, v)) / 100).toFixed(1) + ',' + (40 + i * 66 + 26) + ')');
+      });
+      if (T < 1) anim = requestAnimationFrame(frame); else anim = null;
+    }
+    if (animate && !reduce) anim = requestAnimationFrame(frame); else frame(0);
+  }
+  function legendText(sc) {
+    var bits = [sc.flows && sc.flows.length ? 'Starting amounts.' : ''];
+    ['out', 'in'].forEach(function (side) {
+      var o = sc[side] || {}, l = [];
+      Object.keys(o).forEach(function (k) { if (o[k]) l.push(o[k] + ' ' + SPNAME[k]); });
+      if (l.length) bits.push((side === 'out' ? 'Outside: ' : 'Inside: ') + l.join(', ') + '.');
+    });
+    var counts = {};
+    (sc.proteins || []).forEach(function (p) { counts[p.t] = (counts[p.t] || 0) + 1; });
+    var pl = Object.keys(counts).map(function (k) { return counts[k] + ' ' + PRNAME[k] + (counts[k] > 1 ? 's' : ''); });
+    bits.push(pl.length ? 'Proteins in the membrane: ' + pl.join(', ') + '.' : 'No proteins in the membrane.');
+    return bits.join(' ').trim();
+  }
+
+  /* ---------- levels ---------- */
+  var L = [];
+
+  // Level 1: bilayer
+  L.push({
+    title: 'Build the barrier',
+    mission: '<p>A new cell needs a boundary. Phospholipids have a <strong>head</strong> that is hydrophilic (water-loving, because it carries a charged phosphate group) and two <strong>tails</strong> that are hydrophobic (water-fearing fatty acid chains). Both the outside of the cell and the cytoplasm inside are watery.</p><p><strong>Mission:</strong> arrange the two layers so the membrane holds together. Then see what can cross a membrane that has no proteins in it.</p>',
+    predictIntro: 'Once your bilayer is built (and has no proteins yet), which of these will cross it on their own?',
+    predict: [
+      { q: 'Oxygen (O₂)', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, so it slips between the tails' },
+      { q: 'Carbon dioxide (CO₂)', opts: ['Crosses', 'Blocked'], ans: 0, why: 'small and nonpolar, like oxygen' },
+      { q: 'A steroid hormone, like estrogen or testosterone', opts: ['Crosses', 'Blocked'], ans: 0, why: 'steroids are lipids, so they dissolve right through the oily middle' },
+      { q: 'Glucose (a sugar)', opts: ['Crosses', 'Blocked'], ans: 1, why: 'too big and too polar (water-loving) for the oily middle' },
+      { q: 'Sodium ions (Na⁺)', opts: ['Crosses', 'Blocked'], ans: 1, why: 'charged ions are blocked by the hydrophobic tails, even though they are tiny' },
+      { q: 'A protein', opts: ['Crosses', 'Blocked'], ans: 1, why: 'far too big' }
+    ],
+    build: function () {
+      return radios('l1-out', 'Outer layer (faces the watery fluid outside the cell)', ['Heads point out, toward the outside water', 'Tails point out, toward the outside water']) +
+        radios('l1-in', 'Inner layer (faces the watery cytoplasm)', ['Heads point in, toward the cytoplasm', 'Tails point in, toward the cytoplasm']);
+    },
+    scene: function (tested) {
+      var o = pick('l1-out'), i = pick('l1-in');
+      var broken = o === null && i === null ? null : null;
+      if (tested) broken = (o === '1' && i === '1') ? 'both' : o === '1' ? 'out' : i === '1' ? 'in' : null;
+      var ok = tested && !broken;
+      var sc = { seed: 3, proteins: [], broken: broken, out: { O2: 5, CO2: 1, St: 3, G: 4, Na: 4, Pr: 1 }, in: { CO2: 4, O2: 1 },
+        flows: ok ? [{ s: 'O2', n: 3, dir: 'in' }, { s: 'CO2', n: 3, dir: 'out' }, { s: 'St', n: 2, dir: 'in' }] : [] };
+      sc.cap = (tested ? (broken ? 'The bilayer fell apart where tails touched water. ' : 'Test result: oxygen and the steroid hormone moved in and carbon dioxide moved out through the bilayer. Glucose, sodium ions, and the protein stayed outside. ') : 'Before the test. ') + legendText(sc);
+      return sc;
+    },
+    validate: function () { if (pick('l1-out') === null || pick('l1-in') === null) return 'Choose a direction for both layers.'; },
+    test: function () {
+      var o = pick('l1-out'), i = pick('l1-in'), msg = [];
+      if (o === '1') msg.push('The outer layer had its tails pointing at the outside water. Hydrophobic tails pull away from water, so that layer would not hold together.');
+      if (i === '1') msg.push('The inner layer had its tails pointing at the watery cytoplasm, so that layer would not hold together either.');
+      if (msg.length) return { pass: false, msg: msg };
+      return { pass: true, msg: ['Heads face water on both sides, and the tails hide together in the middle. The membrane holds.', 'Oxygen, carbon dioxide, and the steroid hormone crossed on their own (simple diffusion). Glucose, sodium ions, and the protein were blocked.'] };
+    },
+    fin: function () { return 0; },
+    takeaway: 'The bilayer is <strong>selectively permeable</strong>: small nonpolar molecules diffuse straight through, but ions, sugars, and big molecules need help from proteins. That help is what the next levels are about.'
+  });
+
+  // Level 2: facilitated diffusion
+  L.push({
+    title: 'Feed the cell',
+    mission: '<p>This cell needs glucose (sugar) for energy. Outside there are <strong>10 units</strong> of glucose; inside there is only <strong>1 unit</strong>. You learned in Level 1 that the bilayer blocks glucose.</p><p><strong>Mission:</strong> get the inside glucose to <strong>at least 6 units</strong> in one minute, without wrecking the cell. You have <strong>10 build points</strong>. This cell has no pumps yet.</p>',
+    predict: [
+      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so it moves in on its own (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP' },
+      { q: 'With plenty of glucose transporters, the glucose inside can rise to…', opts: ['about 10 units, the same as outside, and then it stops rising', 'more than 10 units, as high as the cell needs'], ans: 0, why: 'diffusion stops changing things once inside and outside are equal; going higher than outside would need active transport' }
+    ],
+    build: function () {
+      return slider('l2-g', 'Glucose transporters (2 points each)', 0, 5, 1, 0) + slider('l2-a', 'Aquaporins, water channels (1 point each)', 0, 5, 1, 0) +
+        slider('l2-na', 'Sodium (Na⁺) channels (1 point each)', 0, 5, 1, 0) + slider('l2-k', 'Potassium (K⁺) channels (1 point each)', 0, 5, 1, 0);
+    },
+    cost: function () { return 2 * num('l2-g') + num('l2-a') + num('l2-na') + num('l2-k'); },
+    budget: function () { var c = this.cost(); return 'Build points used: ' + c + ' of 10' + (c > 10 ? ' (over budget)' : ''); },
+    inside: function () { return 10 - 9 * Math.exp(-0.72 * num('l2-g')); },
+    scene: function (tested) {
+      var p = [], g = num('l2-g'), a = num('l2-a'), na = num('l2-na'), k = num('l2-k'), i;
+      for (i = 0; i < g; i++) p.push({ t: 'G' }); for (i = 0; i < a; i++) p.push({ t: 'A' }); for (i = 0; i < na; i++) p.push({ t: 'NaC' }); for (i = 0; i < k; i++) p.push({ t: 'KC' });
+      var ins = this.inside(), moved = Math.round(ins - 1), fl = [];
+      if (tested) {
+        if (moved) fl.push({ s: 'G', n: moved, via: 'G', dir: 'in' });
+        if (na) fl.push({ s: 'Na', n: 4, via: 'NaC', dir: 'in' });
+        if (k) fl.push({ s: 'K', n: 4, via: 'KC', dir: 'out' });
+      }
+      var sc = { seed: 5, proteins: p, out: { G: 10, Na: 6, W: 3 }, in: { G: 1, K: 6, W: 3 }, flows: fl };
+      sc.cap = (tested ? 'Test result: ' + moved + ' glucose moved in' + (na ? ', sodium ions flooded in' : '') + (k ? ', potassium ions leaked out' : '') + '. ' : 'Before the test. ') + legendText(sc);
+      return sc;
+    },
+    validate: function () { var c = this.cost(); if (c > 10) return 'That build costs ' + c + ' points. You have 10.'; },
+    test: function () {
+      var g = num('l2-g'), a = num('l2-a'), na = num('l2-na'), k = num('l2-k'), ins = this.inside(), msg = [];
+      msg.push(g ? 'Glucose moved in through ' + g + ' transporter' + (g > 1 ? 's' : '') + ', from high (outside) to low (inside). Inside glucose reached ' + ins.toFixed(1) + ' units' + (ins >= 6 ? '.' : ', short of the 6 you need.') : 'With no glucose transporters, glucose stayed outside. The bilayer blocks it.');
+      if (na) msg.push('Sodium channels let Na⁺ flood in, down its steep gradient. With no pumps to push it back out, the cell lost its ion balance.');
+      if (k) msg.push('Potassium channels let K⁺ leak out of the cell, down its gradient. With no pumps to bring it back, the cell lost its ion balance.');
+      if (a) msg.push('Aquaporins let water through, but water was already balanced inside and outside, so nothing changed. Those points were wasted.');
+      return { pass: ins >= 6 && !na && !k, msg: msg };
+    },
+    efficient: function () { return num('l2-g') === 2 && this.cost() === 4; },
+    effText: 'the smallest build that works (2 glucose transporters, nothing else)',
+    fin: function () { return num('l2-g') * 6 + num('l2-a'); },
+    takeaway: '<strong>Facilitated diffusion</strong>: transport proteins are specific (a glucose transporter only carries glucose), and they only move things downhill, from high to low concentration, with no ATP. Inside glucose can get close to 10 but never above it.'
+  });
+
+  // Level 3: osmosis
+  L.push({
+    title: 'Water balance',
+    mission: '<p>Red blood cells float in blood plasma, which is about <strong>0.9% salt</strong>. Water crosses membranes by <strong>osmosis</strong>: it moves toward the side with more dissolved particles. When doctors give fluids through an IV, the bag\'s salt level matters.</p><p><strong>Mission:</strong> choose the salt level for an IV bag that keeps red blood cells between <strong>90% and 110%</strong> of their normal volume.</p>',
+    predict: [
+      { q: 'Red blood cells are dropped into pure water (0% salt). The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 0, why: 'pure water is hypotonic: there are more dissolved particles inside the cell, so water rushes in' },
+      { q: 'Red blood cells are dropped into 0.9% salt water. The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 2, why: '0.9% matches the inside of the cell (isotonic), so water moves in and out equally' },
+      { q: 'Red blood cells are dropped into 3% salt water. The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 1, why: '3% is hypertonic: more dissolved particles outside pull water out of the cell' },
+      { q: 'Adding more aquaporins (water channels) to the cell changes…', opts: ['how fast water moves', 'which direction water moves', 'how big the cell ends up'], ans: 0, why: 'channels speed water up, but the direction and the final size depend only on the salt difference' }
+    ],
+    build: function () { return slider('l3-s', 'Salt in the IV solution', 0, 3, 0.1, 0, '%', 1) + slider('l3-a', 'Aquaporins on each cell', 0, 5, 1, 2); },
+    vol: function () { var s = num('l3-s'); return s <= 0.05 ? 9 : 0.4 + 0.6 * 0.9 / s; },
+    scene: function (tested) {
+      var V = this.vol(), burst = V >= 1.6, sc = { kind: 'cell', salt: num('l3-s'), V: burst ? 1.6 : V, burst: burst, aq: num('l3-a'), tested: tested };
+      sc.cap = tested ? 'A red blood cell in ' + sc.salt.toFixed(1) + '% salt. ' + (burst ? 'Water rushed in until the cell burst.' : 'Its volume changed to ' + Math.round(V * 100) + '% of normal' + (V > 1.005 ? ' as water moved in.' : V < 0.995 ? ' as water moved out.' : '.')) : 'A red blood cell shown at its normal size, with ' + sc.aq + ' aquaporins shown as small squares on its edge. Not tested yet.';
+      return sc;
+    },
+    test: function () {
+      var s = num('l3-s'), V = this.vol(), aq = num('l3-a'), msg = [], mins = Math.round(20 / (1 + aq * 3) * 10) / 10;
+      if (V >= 1.6) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid had far fewer dissolved particles than the cells (hypotonic). Water rushed in until the cells burst.');
+      else if (s < 0.85) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid was hypotonic to the cells, so water moved in. Cells swelled to ' + Math.round(V * 100) + '% of normal.');
+      else if (s > 0.95) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid was hypertonic to the cells, so water moved out. Cells shrank to ' + Math.round(V * 100) + '% of normal.');
+      else msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid matched the inside of the cells (isotonic). Water moved in and out equally, and cells stayed at ' + Math.round(V * 100) + '% of normal.');
+      msg.push(aq ? 'With ' + aq + ' aquaporin' + (aq > 1 ? 's' : '') + ', the cells settled in about ' + mins + ' minutes. Aquaporins change the speed, not the end result.' : 'With no aquaporins, water still crossed slowly, right through the bilayer, and the cells took about 20 minutes to settle. The end result is the same.');
+      return { pass: V >= 0.9 && V <= 1.1, msg: msg };
+    },
+    fin: function () { return Math.round(num('l3-s') * 10); },
+    takeaway: '<strong>Osmosis</strong>: water moves toward the side with more dissolved particles (less free water). Hypotonic fluid swells cells, hypertonic fluid shrinks them, and isotonic fluid leaves them alone. That is why standard IV saline is 0.9% salt. A small range near 0.9% works too, because cells can handle a little stretching or shrinking.'
+  });
+
+  // Level 4: pump
+  L.push({
+    title: 'Pump it uphill',
+    mission: '<p>Nerve cells keep sodium (Na⁺) <strong>low inside</strong> and potassium (K⁺) <strong>high inside</strong>. That difference is what lets them send signals. But leak channels let ions slowly run downhill, from high to low. <strong>Sodium-potassium pumps</strong> push the ions back uphill, and every pump burns ATP.</p><p>The cell makes <strong>30 ATP units</strong> per second. Its other jobs (building proteins, moving things) need at least <strong>10</strong>. Each pump uses <strong>3</strong>.</p><p><strong>Mission:</strong> keep inside sodium at <strong>20 or less</strong> (outside is 145) without starving the cell of ATP.</p>',
+    predict: [
+      { q: 'Suppose this cell had leak channels but no pumps. Over time, the sodium difference between inside and outside would…', opts: ['even out, so inside ends up about the same as outside', 'stay the same', 'get bigger'], ans: 0, why: 'leaks are diffusion, which always runs downhill until both sides are equal' }
+    ],
+    build: function () {
+      return radios('l4-d', 'Which way should each pump move ions?', ['3 Na⁺ out of the cell and 2 K⁺ into the cell', '3 Na⁺ into the cell and 2 K⁺ out of the cell']) + slider('l4-n', 'Number of pumps', 0, 10, 1, 0);
+    },
+    budget: function () { var n = num('l4-n'); return 'ATP: pumps use ' + 3 * n + ' of 30 units, leaving ' + (30 - 3 * n) + ' for other jobs (need 10).'; },
+    calc: function () {
+      var n = num('l4-n'), d = pick('l4-d'), eff = d === '0' ? 1.25 * n : 0;
+      return { n: n, d: d, na: d === '1' && n ? 145 + 2 * n : 145 / (1 + eff), k: d === '1' && n ? 5 : 5 + 135 * eff / (1 + eff), atp: 30 - 3 * n };
+    },
+    scene: function (tested) {
+      var c = this.calc(), p = [{ t: 'L' }], i;
+      for (i = 0; i < c.n; i++) p.push({ t: 'P' }); p.push({ t: 'L' });
+      var fl = [];
+      if (tested) {
+        fl.push({ s: 'Na', n: 2, via: 'L', dir: 'in' });
+        if (c.n && c.d === '0') { fl.push({ s: 'Na', n: Math.min(6, c.n + 1), via: 'P', dir: 'out' }); fl.push({ s: 'K', n: Math.min(4, c.n), via: 'P', dir: 'in' }); }
+        if (c.n && c.d === '1') { fl.push({ s: 'Na', n: 4, via: 'P', dir: 'in' }); fl.push({ s: 'K', n: 3, via: 'P', dir: 'out' }); }
+      }
+      var sc = { seed: 9, proteins: p, out: { Na: 10, K: 2 }, in: { Na: 4, K: 6 }, flows: fl };
+      sc.cap = (tested ? 'Test result: inside sodium settled at ' + Math.round(c.na) + ', inside potassium at ' + Math.round(c.k) + ', and ' + c.atp + ' ATP units were left for other jobs. ' : 'Before the test. ') + legendText(sc);
+      return sc;
+    },
+    validate: function () { if (pick('l4-d') === null) return 'Choose which way the pumps move ions.'; },
+    test: function () {
+      var c = this.calc(), msg = [];
+      if (!c.n) msg.push('With no pumps, the leaks evened things out: inside sodium climbed toward 145, the same as outside. The nerve cell can no longer send signals.');
+      else if (c.d === '1') msg.push('These pumps ran backward, pushing Na⁺ into the cell, so inside sodium rose to ' + Math.round(c.na) + '. Real sodium-potassium pumps move 3 Na⁺ out and 2 K⁺ in.');
+      else msg.push(c.n + ' pump' + (c.n > 1 ? 's' : '') + ' held inside sodium at ' + Math.round(c.na) + (c.na <= 20.01 ? ' (goal: 20 or less)' : ', above the goal of 20; the leaks are winning') + ' and inside potassium at ' + Math.round(c.k) + '.');
+      if (c.atp < 10) msg.push('But the pumps used ' + 3 * c.n + ' ATP units, leaving only ' + c.atp + ' for everything else. The cell could not keep up its other jobs.');
+      return { pass: c.n > 0 && c.d === '0' && c.na <= 20.01 && c.atp >= 10, msg: msg };
+    },
+    efficient: function () { return num('l4-n') === 5; },
+    effText: 'the fewest pumps that work (5)',
+    fin: function () { return num('l4-n'); },
+    takeaway: '<strong>Active transport</strong> moves ions uphill, from low to high, and always costs energy. Your body spends a big share of its resting energy running these pumps, which is part of why brains need so much fuel.'
+  });
+
+  // Level 5: sort
+  var ROUTES = ['Simple diffusion through the bilayer', 'Facilitated diffusion (channel or carrier protein, no ATP)', 'Active transport (pump, uses ATP)', 'Endocytosis (membrane wraps around it and brings it in)', 'Exocytosis (a vesicle fuses with the membrane and releases it outside)'];
+  var ITEMS = [
+    ['Oxygen moving from the air in your lungs into a lung cell', 0],
+    ['Glucose moving into a muscle cell, from high concentration to low', 1],
+    ['Water rushing into a cell through aquaporins', 1],
+    ['A white blood cell swallowing a bacterium whole', 3],
+    ['A plasma cell (a kind of B cell) sending out antibodies after a vaccine', 4],
+    ['Sodium ions pushed out of a nerve cell, from low concentration to high', 2],
+    ['A liver cell taking in cholesterol packages (LDL) that stick to its receptors', 3],
+    ['A pancreas cell releasing insulin into the blood', 4]
+  ];
+  L.push({
+    title: 'Shipping and receiving',
+    mission: '<p>You now know five ways things cross a membrane. Big cargo, like a whole bacterium or a batch of hormone, is too large for any channel, so the membrane itself folds around it (<strong>endocytosis</strong>, bringing things in) or a vesicle merges with it (<strong>exocytosis</strong>, sending things out). Both cost energy.</p><p><strong>Mission:</strong> choose how each delivery crosses the membrane. You need all 8 right to pass. Each test tells you which ones are still wrong.</p>',
+    predict: [],
+    build: function () {
+      var h = '';
+      ITEMS.forEach(function (it, i) {
+        h += '<div class="sort-item"><label for="l5-' + i + '">' + String.fromCharCode(97 + i) + '. ' + esc(it[0]) + '</label><select id="l5-' + i + '"><option value="">Choose a route</option>';
+        ROUTES.forEach(function (r, j) { h += '<option value="' + j + '">' + esc(r) + '</option>'; });
+        h += '</select></div>';
+      });
+      return h;
+    },
+    scene: function (tested) {
+      var ex = '<circle cx="560" cy="82" r="22" fill="none" stroke="#0b5394" stroke-width="3"/><path d="M520,' + (MT + 6) + ' q40,-60 80,0" fill="none" stroke="#0b5394" stroke-width="3"/>' +
+        '<circle cx="680" cy="240" r="20" fill="#e8f0f8" stroke="#0b5394" stroke-width="3"/><text x="680" y="276" text-anchor="middle" font-size="12" font-family="Arial" fill="#1a1a1a">vesicle</text>' +
+        '<text x="560" y="40" text-anchor="middle" font-size="12" font-family="Arial" fill="#1a1a1a">membrane folding in</text>';
+      var sc = { seed: 13, proteins: [{ t: 'C' }, { t: 'P' }, { t: 'R' }], out: { O2: 3, G: 2 }, in: { Na: 2 }, flows: tested ? [{ s: 'O2', n: 2, dir: 'in' }, { s: 'G', n: 2, via: 'C', dir: 'in' }, { s: 'Na', n: 2, via: 'P', dir: 'out' }] : [], extra: ex };
+      sc.cap = 'A membrane showing a channel, a pump, a receptor, the membrane folding inward (endocytosis), and a vesicle inside the cell (which could fuse for exocytosis). ' + legendText(sc);
+      return sc;
+    },
+    validate: function () { for (var i = 0; i < ITEMS.length; i++) if ($('l5-' + i).value === '') return 'Choose a route for every item (item ' + String.fromCharCode(97 + i) + ' is blank).'; },
+    test: function () {
+      var wrong = [];
+      ITEMS.forEach(function (it, i) { if (+$('l5-' + i).value !== it[1]) wrong.push(String.fromCharCode(97 + i)); });
+      return { pass: !wrong.length, msg: [(ITEMS.length - wrong.length) + ' of 8 correct.' + (wrong.length ? ' Still wrong: ' + wrong.join(', ') + '.' : '')] };
+    },
+    fin: function () { return 0; },
+    takeaway: 'Passive routes (simple and facilitated diffusion) only go downhill and cost nothing. Active transport, endocytosis, and exocytosis all cost energy. Notice item g: LDL enters by <strong>receptor-mediated endocytosis</strong>. Receptors are next.'
+  });
+
+  // Level 6: receptor
+  L.push({
+    title: 'A message at the door',
+    mission: '<p>After a meal, your blood glucose rises and your pancreas releases <strong>insulin</strong>, a hormone. Insulin is a protein, too big and too water-loving to cross the bilayer. In the diagram, insulin\'s binding end is a <strong>triangle</strong>. Muscle cells keep extra glucose transporters stored inside, in vesicles.</p><p><strong>Mission:</strong> give the muscle cell a receptor that insulin fits, and choose what the cell does when the message arrives, so it pulls glucose out of the blood.</p>',
+    predict: [
+      { q: 'When insulin reaches a muscle cell, insulin itself…', opts: ['stays outside and binds a receptor on the surface', 'crosses the bilayer and enters the cell', 'goes in through a glucose transporter'], ans: 0, why: 'the message never enters; it binds a receptor, and the receptor passes the signal inside' }
+    ],
+    build: function () {
+      return radios('l6-r', 'Receptor shape', ['Receptor with a square slot', 'Receptor with a round slot', 'Receptor with a triangle slot']) +
+        radios('l6-x', 'When insulin binds, the cell responds by…', ['moving stored glucose transporters up to the membrane', 'moving stored aquaporins up to the membrane', 'opening sodium channels']);
+    },
+    scene: function (tested) {
+      var r = pick('l6-r'), x = pick('l6-x'), slot = r === '1' ? 'ci' : r === '2' ? 'tr' : 'sq', ok = r === '2' && x === '0';
+      var p = [{ t: 'R', slot: slot }, { t: 'R', slot: slot }];
+      if (tested && r === '2') { if (x === '0') p.push({ t: 'G' }, { t: 'G' }); if (x === '1') p.push({ t: 'A' }, { t: 'A' }); if (x === '2') p.push({ t: 'NaC' }); }
+      var tri = '';
+      [[120, 60], [300, 50], [470, 70], [650, 56]].forEach(function (q, i) {
+        if (tested && r === '2' && i < 2) return;
+        tri += '<polygon points="' + (q[0] - 12) + ',' + (q[1] + 8) + ' ' + (q[0] + 12) + ',' + (q[1] + 8) + ' ' + q[0] + ',' + (q[1] + 28) + '" fill="#fff3c4" stroke="#1a1a1a" stroke-width="1.5"/><text x="' + q[0] + '" y="' + (q[1] + 4) + '" text-anchor="middle" font-size="11" font-weight="700" font-family="Arial" fill="#1a1a1a">Ins</text>';
+      });
+      if (tested && r === '2') {
+        var px = [800 * 1 / (p.length + 1), 800 * 2 / (p.length + 1)];
+        px.forEach(function (xx) { tri += '<polygon points="' + (xx - 10) + ',' + (MT - 10) + ' ' + (xx + 10) + ',' + (MT - 10) + ' ' + xx + ',' + (MT + 8) + '" fill="#fff3c4" stroke="#1a1a1a" stroke-width="1.5"/>'; });
+      }
+      var sc = { seed: 17, proteins: p, out: { G: 8 }, in: { G: 1 }, flows: tested && ok ? [{ s: 'G', n: 6, via: 'G', dir: 'in' }] : [], extra: tri };
+      sc.cap = 'Insulin molecules (yellow triangles labeled Ins) are outside the cell. ' + (tested ? (r === '2' ? 'Insulin bound the triangle-slot receptors. ' + (ok ? 'Glucose transporters moved to the membrane and glucose flowed in.' : 'The response did not bring glucose in.') : 'Insulin did not fit the receptors.') + ' ' : 'Not tested yet. ') + legendText(sc);
+      return sc;
+    },
+    validate: function () { if (pick('l6-r') === null || pick('l6-x') === null) return 'Choose a receptor and a response.'; },
+    test: function () {
+      var r = pick('l6-r'), x = pick('l6-x'), msg = [];
+      if (r !== '2') msg.push('Insulin floated past: its triangle end did not fit a ' + (r === '0' ? 'square' : 'round') + ' slot. No binding, no message, no change.');
+      else {
+        msg.push('Insulin\'s triangle end fit the triangle slot and bound the receptor. The receptor changed shape and passed the signal inside, but insulin itself stayed outside.');
+        if (x === '0') msg.push('In response, vesicles carried stored glucose transporters to the membrane and fused with it. Glucose flowed in, and blood glucose came down.');
+        if (x === '1') msg.push('The cell moved aquaporins to the membrane, which helps water, not glucose. Blood glucose stayed high.');
+        if (x === '2') msg.push('Opening sodium channels let Na⁺ in, but did nothing for glucose. Blood glucose stayed high.');
+      }
+      return { pass: r === '2' && x === '0', msg: msg };
+    },
+    fin: function () { return 0; },
+    takeaway: '<strong>Cell signaling</strong>: a message binds a receptor whose shape fits it, and the cell responds inside, without the message ever entering. A cell only responds to messages it has receptors for. In type 2 diabetes, cells respond weakly to insulin, so glucose stays high in the blood.'
+  });
+
+  // Level 7: virus and vaccine
+  var VAX = [
+    ['Never vaccinated (no antibodies against this virus yet)', 0, 0],
+    ['Vaccinated 2 years ago with the original vaccine, no dose since', 0.3, 0.5],
+    ['Vaccinated 2 years ago, plus a booster 1 month ago of the <em>original</em> vaccine', 0.9, 0.5],
+    ['Vaccinated 2 years ago, plus a booster 1 month ago of the <em>updated</em> vaccine (matched to this year\'s virus)', 0.9, 1]
+  ];
+  L.push({
+    title: 'A virus at the door',
+    mission: '<p>Many viruses get into cells by tricking a receptor. The virus\'s <strong>spike protein</strong> fits a receptor that the cell uses for its own normal job, and the cell pulls the virus in. The cell can\'t just get rid of that receptor; it needs it.</p><p><strong>Antibodies</strong> (Y-shaped immune proteins) help by sticking to the spike so it can\'t fit the receptor. Viruses also evolve: since the original vaccine was made, the spike has changed shape in several spots, so antibodies made for the original fit it less well.</p><p><strong>Mission:</strong> 100 viruses reach this person\'s airway cells. Choose the person\'s vaccine history so <strong>fewer than 20</strong> get in.</p>',
+    predict: [
+      { q: 'How does a vaccine protect the cell in this level?', opts: ['The person makes antibodies that block the virus\'s spike; the cell\'s receptor stays the same', 'It changes the shape of the cell\'s receptor so the spike won\'t fit', 'It removes the receptor from the cell'], ans: 0, why: 'vaccines train the immune system; they don\'t change your cells\' receptors' }
+    ],
+    build: function () { return radios('l7-v', 'The person\'s vaccine history', VAX.map(function (v) { return v[0]; })); },
+    calc: function () { var v = pick('l7-v'); if (v === null) return null; var o = VAX[+v], block = o[1] * o[2] * 0.95; return { v: +v, ab: o[1], match: o[2], block: block, enter: Math.round(80 * (1 - block)) }; },
+    scene: function (tested) {
+      var c = this.calc(), n = c && tested ? Math.round(c.enter / 10) : 0, abs = c ? Math.round(c.ab * 8) : 0;
+      var sc = { seed: 19, proteins: [{ t: 'R' }, { t: 'R' }, { t: 'R' }, { t: 'R' }], out: { V: 9, Ab: abs }, in: {}, flows: n ? [{ s: 'V', n: n, via: 'R', dir: 'in' }] : [] };
+      sc.cap = (tested && c ? 'Test result: ' + c.enter + ' of 100 viruses got into cells. In the picture each virus stands for about 10. ' : 'Before the test. ') + legendText(sc);
+      return sc;
+    },
+    validate: function () { if (pick('l7-v') === null) return 'Choose a vaccine history.'; },
+    test: function () {
+      var c = this.calc(), msg = [];
+      if (!c.v) msg.push('With no antibodies, nothing blocked the spikes. About ' + c.enter + ' of 100 viruses bound receptors and got in (the rest were cleared by other defenses, like mucus).');
+      else msg.push('Antibody level at the door: ' + (c.ab > 0.5 ? 'high (recent dose)' : 'low (antibodies fade over months)') + '. Fit to this year\'s spike: ' + (c.match === 1 ? 'good (updated vaccine)' : 'partial (the spike has evolved since the original vaccine)') + '. About ' + c.enter + ' of 100 viruses got in.');
+      return { pass: c.enter < 20, msg: msg };
+    },
+    fin: function () { var c = this.calc(); return c ? c.v : 0; },
+    takeaway: 'Antibodies protect by blocking the spike-receptor fit. Two things lower that protection: antibody levels fade over time, and the virus evolves (natural selection favors spikes that escape existing antibodies). That is why some vaccines are updated and boosted. Updating them depends on public health labs that track which virus versions are spreading. This level only counts antibodies at the door. Even when antibodies fade, <strong>memory cells</strong> from vaccination stay and still help protect against severe illness.'
+  });
+
+  // Level 8: fluidity
+  function fl(T, U) { return 50 + 1.2 * (T - 13) + 0.5 * (U - 50); }
+  function zone(v) { return v < 35 ? 'too stiff' : v > 65 ? 'too runny' : 'just right'; }
+  L.push({
+    title: 'A warming lake',
+    mission: '<p>Yellow perch live in Lake Michigan. Like most fish, their body temperature matches the water. Cold makes membranes stiff; heat makes them runny (think butter versus oil). If a membrane gets too stiff or too runny, its proteins stop working.</p><p>Fatty-acid tails can be <strong>saturated</strong> (straight, packing tightly, stiffer) or <strong>unsaturated</strong> (kinked, packing loosely, more fluid). Cholesterol in animal membranes buffers the change a little.</p><p><strong>Mission:</strong> choose the percent of unsaturated tails that keeps the membrane in the just-right zone in both winter and summer: first for today\'s lake, then for a warmer future lake.</p>',
+    predict: [
+      { q: 'If the lake warms and a fish\'s membranes don\'t change, its membranes in summer become…', opts: ['more fluid (runnier)', 'stiffer', 'no different'], ans: 0, why: 'heat makes the lipids move faster and spread apart' }
+    ],
+    build: function () {
+      return slider('l8-a', 'Today\'s lake (winter 4°C / 39°F, summer 22°C / 72°F): unsaturated tails', 0, 100, 5, 70, '%') +
+        slider('l8-b', 'Warmer future lake (winter 7°C / 45°F, summer 28°C / 82°F): unsaturated tails', 0, 100, 5, 70, '%');
+    },
+    bars: function () {
+      var a = num('l8-a'), b = num('l8-b');
+      return [
+        { label: 'Today, winter', sub: '4°C, ' + a + '% unsaturated', v: fl(4, a) }, { label: 'Today, summer', sub: '22°C, ' + a + '% unsaturated', v: fl(22, a) },
+        { label: 'Future, winter', sub: '7°C, ' + b + '% unsaturated', v: fl(7, b) }, { label: 'Future, summer', sub: '28°C, ' + b + '% unsaturated', v: fl(28, b) }
+      ];
+    },
+    scene: function (tested) {
+      var bars = this.bars(), sc = { kind: 'gauge', bars: bars, tested: tested };
+      sc.cap = tested ? 'Fluidity gauges: ' + bars.map(function (b) { return b.label + ', ' + zone(b.v); }).join('; ') + '.' : 'Four fluidity gauges, from stiff on the left to runny on the right, with a just-right zone in the middle. Not tested yet.';
+      return sc;
+    },
+    test: function () {
+      var bars = this.bars(), msg = [];
+      msg.push(bars.map(function (b) { return b.label + ' (' + b.sub + '): ' + zone(b.v); }).join('. ') + '.');
+      var a = bars[0].v >= 35 && bars[1].v <= 65, b = bars[2].v >= 35 && bars[3].v <= 65;
+      if (a && !b && num('l8-b') === num('l8-a')) msg.push('Today\'s mix fails in the warmer lake. Try a different mix for the future.');
+      return { pass: a && b, msg: msg };
+    },
+    fin: function () { return ((num('l8-a') - 45) / 5) * 2 + (num('l8-b') - 35) / 5; },
+    takeaway: 'Warmer water calls for stiffer membranes (fewer unsaturated tails), and the window that works gets narrower. A single fish can remodel its membranes a little between seasons. But across a warming lake, fish whose membranes work at higher temperatures survive and reproduce more, so over generations <strong>natural selection</strong> can shift the population, if warming is slow enough. If it isn\'t, species move north or deeper, or decline. Climate change reaches all the way down to the membrane.'
+  });
+
+  /* ---------- game flow ---------- */
+  var N = L.length, cur = -1;
+  var state = L.map(function () { return { att: 0, stars: 0, pred: null, done: false, fin: 0 }; });
+
+  function totalStars() { return state.reduce(function (a, s) { return a + s.stars; }, 0); }
+  function preview() {
+    var lv = L[cur];
+    render(lv.scene(false), false);
+    $('budget').textContent = lv.budget ? lv.budget() : '';
+  }
+  function startLevel(i) {
+    cur = i; var lv = L[i];
+    $('setup').hidden = true; $('game').hidden = false; $('done').hidden = true;
+    $('lvl-h').textContent = 'Level ' + (i + 1) + ' of ' + N + ': ' + lv.title;
+    $('progress').textContent = 'Stars so far: ' + totalStars() + ' of ' + (3 * i);
+    $('mission').innerHTML = lv.mission;
+    var ph = '';
+    if (lv.predictIntro) ph += '<p>' + lv.predictIntro + '</p>';
+    lv.predict.forEach(function (q, j) {
+      ph += '<fieldset class="pq"><legend>' + q.q + '</legend>';
+      q.opts.forEach(function (o, k) { ph += '<label class="' + (q.opts.length === 2 ? 'inline' : 'choice') + '"><input type="radio" name="p' + i + '-' + j + '" value="' + k + '"> ' + o + '</label>'; });
+      ph += '</fieldset>';
+    });
+    $('predict').innerHTML = ph; $('predfb').innerHTML = '';
+    $('predict-sec').hidden = !lv.predict.length;
+    $('build-h').textContent = lv.predict.length ? '2. Build' : 'Build';
+    $('build').innerHTML = lv.build();
+    $('err').textContent = ''; $('result').innerHTML = '';
+    $('test').disabled = false; $('next').hidden = true;
+    preview();
+    $('lvl-h').setAttribute('tabindex', '-1'); $('lvl-h').focus();
+    window.scrollTo(0, 0);
+  }
+  $('build').addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.type === 'range') { var o = $(t.id + '-o'); if (o) o.textContent = fmtVal(t.value, t.getAttribute('data-suffix'), +t.getAttribute('data-dec')); }
+    preview();
+  });
+  $('build').addEventListener('change', preview);
+  $('start').addEventListener('click', function () { startLevel(0); });
+  $('lvl-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var lv = L[cur], st = state[cur];
+    if (!lv || st.done) return;
+    if (st.pred === null && lv.predict.length) {
+      for (var j = 0; j < lv.predict.length; j++) if (pick('p' + cur + '-' + j) === null) { $('err').textContent = 'Make your prediction first (question ' + (j + 1) + '). A guess is fine.'; return; }
+    }
+    var bad = lv.validate && lv.validate();
+    if (bad) { $('err').textContent = bad; return; }
+    $('err').textContent = '';
+    if (st.pred === null) {
+      var right = 0, fb = '<div class="note"><p><strong>How your prediction' + (lv.predict.length > 1 ? 's' : '') + ' did:</strong></p><ul>';
+      lv.predict.forEach(function (q, j) {
+        var a = +pick('p' + cur + '-' + j), ok = a === q.ans; if (ok) right++;
+        fb += '<li>' + q.q + ' You said: ' + q.opts[a] + '. ' + (ok ? 'Correct' : 'Answer: ' + q.opts[q.ans]) + ', because ' + q.why + '.</li>';
+      });
+      st.pred = right;
+      if (lv.predict.length) $('predfb').innerHTML = fb + '</ul></div>';
+      [].forEach.call($('predict').querySelectorAll('fieldset'), function (f) { f.disabled = true; });
+    }
+    st.att++;
+    var r = lv.test();
+    render(lv.scene(true), true);
+    var h = '<div class="' + (r.pass ? 'pass' : 'fail') + '"><p><strong>Test ' + st.att + ': ' + (r.pass ? 'Passed!' : 'Not yet.') + '</strong></p>';
+    r.msg.forEach(function (m) { h += '<p>' + m + '</p>'; });
+    if (r.pass) {
+      st.done = true; st.fin = lv.fin();
+      var eff = lv.efficient ? lv.efficient() : st.att <= 2;
+      st.stars = 1 + (st.att === 1 ? 1 : 0) + (eff ? 1 : 0);
+      h += '<p class="stars"><strong>' + st.stars + ' of 3 stars.</strong> Passed' + (st.att === 1 ? ' on your first test' : ' on test ' + st.att) + (lv.efficient ? (eff ? '; efficient build.' : '; for the efficiency star, use ' + lv.effText + '.') : '.') + '</p>';
+      h += '<p><strong>Big idea:</strong> ' + lv.takeaway + '</p>';
+      [].forEach.call($('build').querySelectorAll('input, select'), function (x) { x.disabled = true; });
+      $('test').disabled = true;
+      $('next').textContent = cur < N - 1 ? 'Go to Level ' + (cur + 2) : 'See your results and run code';
+      $('next').hidden = false;
+      $('progress').textContent = 'Stars so far: ' + totalStars() + ' of ' + (3 * (cur + 1));
+    } else h += '<p>Change your build and test again.</p>';
+    $('result').innerHTML = h + '</div>';
+  });
+  $('next').addEventListener('click', function () {
+    if (!state[cur] || !state[cur].done) return;
+    if (cur < N - 1) startLevel(cur + 1); else finish();
+  });
+
+  /* ---------- run code ---------- */
+  function chk(b) { var s = 0; for (var i = 0; i < b.length; i++) s = (s * 31 + b.charCodeAt(i)) % 26; return String.fromCharCode(65 + s); }
+  function c36(n) { return Math.max(0, Math.min(35, Math.round(n))).toString(36).toUpperCase(); }
+  function makeCode() {
+    var b = 'MM1-' + state.map(function (s) { return c36(s.att) + c36(s.stars) + c36(s.pred || 0) + c36(s.fin); }).join('.');
+    return b + '-' + chk(b);
+  }
+  function parseCode(code) {
+    var m = /^(MM1-([0-9A-Z]{4}(?:\.[0-9A-Z]{4}){7}))-([A-Z])$/.exec(code.trim().toUpperCase());
+    if (!m || chk(m[1]) !== m[3]) return null;
+    return m[2].split('.').map(function (g) { return { att: parseInt(g[0], 36), stars: parseInt(g[1], 36), pred: parseInt(g[2], 36), fin: parseInt(g[3], 36) }; });
+  }
+  function finText(i, f) {
+    if (i === 1) return Math.floor(f / 6) + ' glucose transporters, ' + (f % 6) + ' aquaporins';
+    if (i === 2) return (f / 10).toFixed(1) + '% salt';
+    if (i === 3) return f + ' pumps';
+    if (i === 6) return 'vaccine history option ' + (f + 1);
+    if (i === 7) return (45 + 5 * Math.floor(f / 2)) + '% unsaturated today, ' + (35 + 5 * (f % 2)) + '% future';
+    return '';
+  }
+  function summaryRows(rs) {
+    var h = '<thead><tr><th scope="col">Level</th><th scope="col">Tests</th><th scope="col">Stars</th><th scope="col">Predictions right</th><th scope="col">Final build</th></tr></thead><tbody>', tot = 0;
+    rs.forEach(function (s, i) {
+      tot += s.stars;
+      h += '<tr><th scope="row">' + (i + 1) + '. ' + esc(L[i].title) + '</th><td class="num">' + s.att + '</td><td class="num">' + s.stars + '</td><td class="num">' + (L[i].predict.length ? s.pred + ' of ' + L[i].predict.length : 'none asked') + '</td><td>' + esc(finText(i, s.fin)) + '</td></tr>';
+    });
+    return h + '<tr><th scope="row">Total</th><td></td><td class="num">' + tot + ' of 24</td><td></td><td></td></tr></tbody>';
+  }
+  function finish() {
+    var code = makeCode(), t = 'Membrane Manager run code: ' + code + '\n\n', pr = 0, pq = 0;
+    state.forEach(function (s, i) {
+      var lv = L[i]; pr += s.pred || 0; pq += lv.predict.length;
+      t += 'Level ' + (i + 1) + ' (' + lv.title + '): passed on test ' + s.att + ', ' + s.stars + ' of 3 stars' + (lv.predict.length ? ', predictions right ' + s.pred + ' of ' + lv.predict.length : '') + (finText(i, s.fin) ? ', final build ' + finText(i, s.fin) : '') + '\n';
+    });
+    t += '\nTotal: ' + totalStars() + ' of 24 stars; predictions right ' + pr + ' of ' + pq + '\n';
+    $('game').hidden = true; $('done').hidden = false;
+    $('final-stars').textContent = 'You earned ' + totalStars() + ' of 24 stars.';
+    $('code').textContent = code; $('copytext').value = t;
+    $('done-h').setAttribute('tabindex', '-1'); $('done-h').focus();
+  }
+  $('copy').addEventListener('click', function () {
+    var t = $('copytext'); t.focus(); t.select(); var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(function () { $('copied').textContent = 'Copied.'; }, function () { $('copied').textContent = ok ? 'Copied.' : 'Select the text and copy it yourself.'; });
+    else $('copied').textContent = ok ? 'Copied.' : 'Select the text and copy it yourself.';
+  });
+  $('checkbtn').addEventListener('click', function () {
+    var p = parseCode($('checkin').value), out = $('checkout');
+    if (!p) { out.innerHTML = '<p>That run code is not valid. Check for typing errors.</p>'; return; }
+    out.innerHTML = '<div class="table-wrap"><table><caption>Student record</caption>' + summaryRows(p) + '</table></div>';
+  });
+})();
+</script>
+</body>
+</html>
