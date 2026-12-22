@@ -307,7 +307,7 @@
     </table></div>
     <ul>
       <li><strong>Cases:</strong> 20% of people would get sick if no one had any protection. That puts a season with 40% vaccinated near the real average of about 8% (<a href="https://pubmed.ncbi.nlm.nih.gov/29206909">Tokars and others, 2018</a>).</li>
-      <li><strong>Vaccine effectiveness:</strong> 40% to 60% in well-matched seasons (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC</a>).</li>
+      <li><strong>Vaccine effectiveness:</strong> 40% to 60% in well-matched seasons (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC</a>). A mismatched vaccine still helps. In studies of adults it was 65% effective against matched strains and 52% against mismatched ones (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3706345/">Tricco and others, 2013</a>). The regular flu shot did not protect against the 2009 shift strain (<a href="https://www.cdc.gov/mmWR/preview/mmwrhtml/mm5844a5.htm">CDC, 2009</a>).</li>
       <li><strong>Reduced spread:</strong> fewer contagious people means less risk for everyone. This is hard to measure. One study found 61% fewer infections in unvaccinated people (<a href="https://pubmed.ncbi.nlm.nih.gov/20215608/">Loeb and others, 2010</a>). Others found less, or no clear effect.</li>
       <li><strong>Hospitalizations:</strong> 14 in every 1,000 cases (<a href="https://www.cdc.gov/flu-burden/php/data-vis-vac/2024-2025-prevented.html">CDC, 2024-2025</a>).</li>
     </ul>
@@ -388,7 +388,7 @@
   'use strict';
   var SITES = 8, N = 400, SEASONS = 6, POP = 153000, SHIFT_SEASON = 5, MU = 0.004, NCAND = 5, R2MIN = 7;
   var AA = 'ACDEGKNST', NOVEL = 'FHILMPQRVWY';
-  var PAST = [0.75, 0.55, 0.35, 0.15], VAX = [0.60, 0.45, 0.25, 0.10];
+  var PAST = [0.75, 0.55, 0.35, 0.15], VAX = [0.60, 0.50, 0.40, 0.25];
   // ATTACK: share who would get sick if no one had any protection. HOSP: hospitalizations per case.
   var ATTACK = 0.20, HOSP = 0.014;
   var PRICE = { 1: 20, 3: 35 }, SIDE = { 1: 0.01, 3: 0.015 };
@@ -402,6 +402,8 @@
     };
   }
   function ham(a, b) { var d = 0; for (var i = 0; i < SITES; i++) if (a[i] !== b[i]) d++; return d; }
+  // A strain that shares no letters with the vaccine (the season 5 shift strain) gets no protection from it.
+  function vaxEff(d) { return d === SITES ? 0 : VAX[cap(d)]; }
   function cap(d) { return Math.min(d, 3); }
   function closest(s, list) { return Math.min.apply(null, list.map(function (x) { return ham(s, x); })); }
 
@@ -466,7 +468,7 @@
   Sim.prototype.burden = function (vax, cov) {
     var self = this, keys = this.top(Infinity), raw = 0, blocked = 0;
     var list = keys.map(function (s) {
-      var dv = closest(s, vax), dp = closest(s, self.mem), ve = VAX[cap(dv)], b = POP * ATTACK * (self.pop[s] / N) * self.susc(s);
+      var dv = closest(s, vax), dp = closest(s, self.mem), ve = vaxEff(dv), b = POP * ATTACK * (self.pop[s] / N) * self.susc(s);
       raw += b; blocked += b * ve;
       return { seq: s, n: self.pop[s], share: self.pop[s] / N, dv: dv, dp: dp, ve: ve, raw: b };
     });
@@ -485,7 +487,7 @@
     var main = this.top(1)[0]; this.listed(main);
     var b = this.burden(vax, cov), doses = Math.round(POP * cov), type = picks.length;
     var row = { season: this.season, type: type, vax: vax.map(function (v) { return self.nameOf(v); }), vaxSeq: vax, cov: covStep * 10, main: this.nameOf(main), mainSeq: main,
-      diff: closest(main, vax), ve: Math.round(VAX[cap(closest(main, vax))] * 100), veAll: b.ve, mainShare: this.pop[main] / N, strains: b.strains, direct: b.direct,
+      diff: closest(main, vax), ve: Math.round(vaxEff(closest(main, vax)) * 100), veAll: b.ve, mainShare: this.pop[main] / N, strains: b.strains, direct: b.direct,
       cases: b.cases, base: b.base, prevented: b.base - b.cases, hosp: Math.round(b.cases * HOSP), hospBase: Math.round(b.base * HOSP),
       cost: doses * PRICE[type], side: Math.round(doses * SIDE[type]), shift: !!this.shifted, picks: picks, covStep: covStep };
     row.hospPrevented = row.hospBase - row.hosp;
@@ -620,7 +622,8 @@
     showSeason(); drawLogs();
     $('season-h').setAttribute('tabindex', '-1'); $('season-h').focus();
   }
-  $('protect').innerHTML = PAST.map(function (p, d) { return '<tr><th scope="row">' + (d === 0 ? '0 (exact match)' : d === 3 ? '3 or more' : d) + '</th>' + num(pct(p)) + num(pct(VAX[d])) + '</tr>'; }).join('');
+  $('protect').innerHTML = PAST.map(function (p, d) { return '<tr><th scope="row">' + (d === 0 ? '0 (exact match)' : d === 3 ? '3 to 7' : d) + '</th>' + num(pct(p)) + num(pct(VAX[d])) + '</tr>'; }).join('') +
+    '<tr><th scope="row">All 8 (new shift strain)</th>' + num(pct(PAST[3])) + num(pct(vaxEff(SITES))) + '</tr>';
   $('start').addEventListener('click', function () {
     seed = Math.floor(Math.random() * 2176782335); rounds = [];
     $('done').hidden = true; begin(1);
