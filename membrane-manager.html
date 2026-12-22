@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="autosave-version" content="v2">
+<meta name="autosave-version" content="v3">
 <title>Membrane Manager</title>
 <style>
   :root { --ink: #1a1a1a; --accent: #0b5394; --line: #8a8a8a; --soft: #eef3f8; --warn: #7a2e00; --ok: #1d5e2a; }
@@ -125,7 +125,6 @@
         <svg id="dia" viewBox="0 0 800 320" role="img" aria-labelledby="diacap"></svg>
         <div class="simbar" id="simbar" hidden>
           <span class="clock" id="clock">Time: 0 s</span>
-          <button id="skip" type="button" class="secondary">Skip to the end</button>
         </div>
         <figcaption id="diacap"></figcaption>
       </figure>
@@ -466,7 +465,7 @@
   var DPR = Math.min(2, window.devicePixelRatio || 1), cv = $('sim'), cx = cv.getContext('2d');
   cv.width = W * DPR; cv.height = H * DPR; cx.scale(DPR, DPR);
   var SPEED = 3, PLAY = null;
-  var DASH = [[], [8, 5], [3, 4], [12, 4, 3, 4], [2, 2]], LINE = ['#0b5394', '#8a3c00', '#5b1f86', '#1d5e2a', '#555555'];
+  var DASH = [[], [8, 5], [3, 4], [12, 4, 3, 4], [2, 2], [6, 3, 1, 3]], LINE = ['#0b5394', '#8a3c00', '#5b1f86', '#1d5e2a', '#555555', '#a0006e'];
 
   function drawMembraneCanvas(prot, split, labels) {
     cx.fillStyle = '#f1f6fb'; cx.fillRect(0, 0, W, MT);
@@ -530,7 +529,7 @@
     cx.fillStyle = '#f1f6fb'; cx.fillRect(0, 0, W, H);
     var r0 = 70, V = osmoV(run, t), burst = run.burstAt !== null && t >= run.burstAt, R = rng(5);
     cx.fillStyle = '#1a1a1a'; cx.font = 'bold 14px Arial'; cx.fillText('Salt outside the cell: ' + run.salt.toFixed(1) + '%', 8, 20);
-    cx.font = '13px Arial'; cx.fillText('(inside a red blood cell is about 0.9%)', 8, 38);
+    cx.font = '13px Arial'; cx.fillText('(inside the mystery cell: unknown)', 8, 38);
     var nOut = Math.round(run.salt * 22);
     for (var i = 0; i < nOut; i++) { var a = R() * 6.2832, d = 150 + R() * 230; dot(400 + Math.cos(a) * d, 180 + Math.sin(a) * d * 0.45, 'Na⁺'); }
     cx.setLineDash([6, 5]); cx.strokeStyle = '#555555'; cx.lineWidth = 2; cx.beginPath(); cx.arc(400, 180, r0, 0, 6.2832); cx.stroke(); cx.setLineDash([]);
@@ -541,7 +540,6 @@
     } else {
       var rad = r0 * Math.cbrt(V);
       cx.fillStyle = '#f2c4c4'; cx.strokeStyle = '#8a1f1f'; cx.lineWidth = 3; cx.beginPath(); cx.arc(400, 180, rad, 0, 6.2832); cx.fill(); cx.stroke();
-      for (var j = 0; j < run.aq * 2; j++) { var c = j * 6.2832 / (run.aq * 2); cx.fillStyle = '#9cc3e6'; cx.strokeStyle = '#0b5394'; cx.lineWidth = 1.5; cx.fillRect(400 + Math.cos(c) * rad - 4, 180 + Math.sin(c) * rad - 4, 8, 8); cx.strokeRect(400 + Math.cos(c) * rad - 4, 180 + Math.sin(c) * rad - 4, 8, 8); }
       var R2 = rng(9); for (var m = 0; m < 6; m++) { var e = R2() * 6.2832, q = R2() * rad * 0.6; dot(400 + Math.cos(e) * q, 180 + Math.sin(e) * q, 'Na⁺'); }
       var dV = osmoV(run, Math.min(run.dur, t + 0.3)) - V;
       if (Math.abs(dV) > 0.002 && t < run.dur) {
@@ -585,7 +583,7 @@
     if (!ymax) ser.forEach(function (tr) { ymax = Math.max(ymax, tr.max || 0); });
     ymax = ymax || 10;
     var s = '<title id="graph-t">' + esc(ser.map(function (tr) { return tr.label; }).join(', ')) + ' over time</title>';
-    if (run.kind === 'osmo') s += '<rect x="' + gx + '" y="' + (gy + gh * (1 - 110 / ymax)) + '" width="' + gw + '" height="' + (gh * 20 / ymax) + '" fill="#dff0e2"/><text x="' + (gx + gw - 4) + '" y="' + (gy + gh * (1 - 110 / ymax) - 4) + '" text-anchor="end" font-size="12" font-family="Arial" fill="#1d5e2a">goal: 90% to 110%</text>';
+    if (run.kind === 'osmo') s += '<rect x="' + gx + '" y="' + (gy + gh * (1 - 102 / ymax)) + '" width="' + gw + '" height="' + Math.max(3, gh * 4 / ymax) + '" fill="#b9dfc0"/><text x="' + (gx + gw - 4) + '" y="' + (gy + gh * (1 - 102 / ymax) - 4) + '" text-anchor="end" font-size="12" font-family="Arial" fill="#1d5e2a">goal: 98% to 102%</text>';
     s += '<line x1="' + gx + '" y1="' + (gy + gh) + '" x2="' + (gx + gw) + '" y2="' + (gy + gh) + '" stroke="#1a1a1a"/><line x1="' + gx + '" y1="' + gy + '" x2="' + gx + '" y2="' + (gy + gh) + '" stroke="#1a1a1a"/>';
     var tstep = [5, 10, 20, 25, 40, 50].filter(function (v) { return ymax / v <= 6; })[0] || ymax / 4;
     for (var q = 0; q * tstep <= ymax + 1e-9; q++) { var yv = q * tstep, yy = gy + gh - gh * yv / ymax; s += '<text x="' + (gx - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" font-family="Arial">' + yv + '</text><line x1="' + gx + '" x2="' + (gx + gw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e2e2"/>'; }
@@ -610,13 +608,15 @@
       var ei = ser.length, ely = gy + gh + 54 + Math.floor(ei / 2) * 20, elx = gx + (ei % 2) * 200;
       s += '<line x1="' + elx + '" x2="' + (elx + 30) + '" y1="' + ely + '" y2="' + ely + '" stroke="#1d5e2a" stroke-width="2" stroke-dasharray="2 4"/><text x="' + (elx + 38) + '" y="' + (ely + 5) + '" font-size="14" font-weight="700" font-family="Arial" fill="#1d5e2a">' + esc(run.evenLabel || 'evened out') + '</text>';
     }
+    var rows = Math.ceil((ser.length + (run.even ? 1 : 0)) / 2), vh = Math.max(300, gy + gh + 54 + (rows - 1) * 20 + 12);
+    $('graph').setAttribute('viewBox', '0 0 460 ' + vh);
     $('graph').innerHTML = s;
   }
-  function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } $('skip').hidden = true; if (!keep) $('simbar').hidden = true; }
+  function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } if (!keep) $('simbar').hidden = true; }
   function playRun(run, track, onDone) {
     stopPlay();
     var p = { run: run, t0: null, raf: 0, lastMark: -1 };
-    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false; $('skip').hidden = false; $('graphhint').hidden = true;
+    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false; $('graphhint').hidden = true;
     var realDur = run.kind === 'osmo' ? 12 : run.dur / SPEED;
     function show(t) {
       drawRunFrame(run, t);
@@ -641,11 +641,11 @@
     }
     show(0); p.raf = requestAnimationFrame(tick);
   }
-  $('skip').addEventListener('click', function () { if (PLAY && PLAY.finish) PLAY.finish(); });
   function showCanvas(on) { $('sim').hidden = !on; $('dia').style.display = on ? 'none' : ''; $('graphpane').hidden = !on; $('benchgrid').className = 'bench-grid' + (on ? ' two' : ''); }
   function benchIntoView() { var b = $('bench'), blk = b.offsetHeight > window.innerHeight * 0.85 ? 'start' : 'center'; try { b.scrollIntoView({ block: blk, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { b.scrollIntoView(); } }
-  function osmoRun(s, aq) {
-    var Veq = s <= 0.05 ? 9 : 0.4 + 0.6 * 0.9 / s, tau = 4 / (1 + aq), step = 0.05, V = [], burstAt = null;
+  function osmoRun(s, aq, iso) {
+    iso = iso || 0.9;
+    var Veq = s <= 0.05 ? 9 : 0.4 + 0.6 * iso / s, tau = 4 / (1 + aq), step = 0.05, V = [], burstAt = null;
     for (var t = 0; t <= 10 + 1e-9; t += step) {
       var v = Veq + (1 - Veq) * Math.exp(-t / tau);
       if (burstAt === null && v >= 1.6) burstAt = Math.round(t * 100) / 100;
@@ -653,7 +653,7 @@
     }
     var counts = [];
     for (var k = 0; k <= 10; k++) counts[k] = { vol: burstAt !== null && k >= burstAt ? 'burst' : Math.round(V[Math.round(k / step)] * 100) };
-    return { kind: 'osmo', dur: 10, step: step, V: V, burstAt: burstAt, counts: counts, salt: s, aq: aq, Veq: Veq };
+    return { kind: 'osmo', dur: 10, step: step, V: V, burstAt: burstAt, counts: counts, salt: s, aq: aq, Veq: Veq, iso: iso };
   }
 
   /* ---------- levels ---------- */
@@ -700,8 +700,8 @@
     },
     cfg: function (seed) { return { seed: seed, dur: 60, proteins: [], particles: [{ s: 'O2', side: 'out', n: 30 }, { s: 'CO2', side: 'in', n: 30 }, { s: 'St', side: 'out', n: 30 }, { s: 'G', side: 'out', n: 30 }, { s: 'Na', side: 'out', n: 30 }, { s: 'Pr', side: 'out', n: 4 }] }; },
     even: 15, evenLabel: 'evened out (15 of 30)',
-    track: [{ k: 'O2|in', label: 'O₂ inside', max: 30 }, { k: 'CO2|in', label: 'CO₂ inside', max: 30 }, { k: 'St|in', label: 'St inside', max: 30 }, { k: 'G|in', label: 'G inside', max: 30 }, { k: 'Na|in', label: 'Na⁺ inside', max: 30 }],
-    runIntro: 'Every small molecule starts with <strong>30</strong>: oxygen, steroid, glucose, and sodium start outside, and carbon dioxide starts inside. Press <strong>Run</strong> and watch which ones end up about half and half (15 on each side) and which never move.',
+    track: [{ k: 'O2|in', label: 'O₂ inside', max: 30 }, { k: 'CO2|in', label: 'CO₂ inside', max: 30 }, { k: 'St|in', label: 'St inside', max: 30 }, { k: 'G|in', label: 'G inside', max: 30 }, { k: 'Na|in', label: 'Na⁺ inside', max: 30 }, { k: 'Pr|in', label: 'Pro inside', max: 30 }],
+    runIntro: 'Every small molecule starts with <strong>30</strong>: oxygen, steroid, glucose, and sodium start outside, and carbon dioxide starts inside. The <strong>4</strong> big proteins (Pro) start outside too. Press <strong>Run</strong> and watch which ones end up about half and half (15 on each side) and which never move.',
     preview: function () { previewLive(this.cfg(1), 'Outside: 30 oxygen (O₂), 30 steroid hormone (St), 30 glucose (G), 30 sodium ions (Na⁺), 4 proteins (Pro). Inside: 30 carbon dioxide (CO₂). No proteins in the membrane.'); },
     validate: function () { if (pick('l1-out') === null || pick('l1-in') === null) return 'Choose a direction for both layers.'; },
     broken: function () { var o = pick('l1-out'), i = pick('l1-in'); return (o === '1' && i === '1') ? 'both' : o === '1' ? 'out' : i === '1' ? 'in' : null; },
@@ -745,69 +745,75 @@
     takeaway: 'The steeper the concentration gradient, the faster diffusion goes. As the sides even out it slows, and at <strong>dynamic equilibrium</strong> molecules still cross both ways, with no net change. Diffusion never makes one side end up higher than the other.'
   });
 
-  // Level 3: facilitated diffusion (live)
+  // Level 3: facilitated diffusion (live, glucose only)
   L.push({
     live: true,
     title: 'Feed the cell',
-    mission: '<p>This cell needs glucose (G) for energy. There are <strong>100</strong> glucose outside and none inside, and the bilayer blocks glucose. The cell also has more Na⁺ outside than inside, and more K⁺ inside than outside, and it has no pumps yet to fix those if they change.</p><p><strong>Mission:</strong> get at least <strong>25 glucose inside</strong> in 60 seconds without letting the ion balance slip. You have <strong>10 build points</strong>.</p>',
+    mission: '<p>This cell needs glucose (G) for energy. There are <strong>100</strong> glucose outside and none inside, and the bilayer blocks glucose. Glucose can only get in through a protein in the membrane.</p><p><strong>Mission:</strong> get at least <strong>25 glucose inside</strong> in 60 seconds. You have <strong>10 build points</strong>. Spend as few as you can.</p>',
     predict: [
-      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP', seen: function (run) { return run.counts[run.dur]['G|in'] ? '<strong>Glucose moved in</strong> through the transporters, from more to less, with no ATP in the cell.' : '<strong>No glucose moved:</strong> with no transporters, the bilayer blocked it.'; } },
+      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP', seen: function (run) { return run.counts[run.dur]['G|in'] ? '<strong>Glucose moved in</strong> through the transporters, from more to less, with no ATP in the cell.' : '<strong>No glucose moved:</strong> with no glucose transporters, the bilayer blocked it.'; } },
+      { q: 'Will aquaporins (water channels) let glucose into the cell?', opts: ['No', 'Yes'], ans: 0, why: 'transport proteins are specific; an aquaporin\'s shape fits water, not glucose', seen: function (run) { var a = run.prot.filter(function (p) { return p.t === 'A'; }).length, g = run.prot.filter(function (p) { return p.t === 'G'; }).length; return a ? (g ? '<strong>No glucose went through the aquaporins.</strong> It all came through the glucose transporters.' : '<strong>No glucose got in</strong>, even with ' + a + ' aquaporin' + (a > 1 ? 's' : '') + ' in the membrane.') : 'You didn\'t add aquaporins this run. They only carry water, so they would not have helped.'; } },
+      { q: 'Adding more glucose transporters will…', opts: ['make glucose move in faster', 'make glucose end up higher inside than outside', 'make the cell spend ATP'], ans: 0, why: 'more doorways means more glucose crosses each second, but it still only moves downhill and needs no ATP', seen: function (run) { var g = run.prot.filter(function (p) { return p.t === 'G'; }).length; return g ? 'With <strong>' + g + ' transporter' + (g > 1 ? 's' : '') + '</strong>, ' + run.counts[10]['G|in'] + ' glucose got in during the first 10 seconds. Run again with a different number to compare.' : 'No transporters, so no glucose moved. Add some and compare.'; } },
       { q: 'With plenty of glucose transporters, glucose inside will rise until…', opts: ['inside and outside are about equal (about 50 each)', 'all 100 are inside'], ans: 0, why: 'diffusion evens things out; it can\'t push glucose above the outside level', seen: function (run) { var c = run.counts[run.dur]; return c['G|in'] >= 40 ? '<strong>Glucose evened out</strong>, close to half inside and half outside.' : '<strong>Glucose was still moving in</strong>, heading toward half and half. It never got above the outside amount.'; } }
     ],
     build: function () {
       return slider('l3-g', 'Glucose transporters (2 points each)', 0, 5, 1, 0) + slider('l3-a', 'Aquaporins, water channels (1 point each)', 0, 5, 1, 0) +
-        slider('l3-na', 'Sodium (Na⁺) channels (1 point each)', 0, 5, 1, 0) + slider('l3-k', 'Potassium (K⁺) channels (1 point each)', 0, 5, 1, 0);
+        '<p>Tip: run it with 1 transporter, then with 5, and compare how fast the glucose line climbs.</p>';
     },
-    cost: function () { return 2 * num('l3-g') + num('l3-a') + num('l3-na') + num('l3-k'); },
+    cost: function () { return 2 * num('l3-g') + num('l3-a'); },
     budget: function () { var c = this.cost(); return 'Build points used: ' + c + ' of 10' + (c > 10 ? ' (over budget)' : ''); },
-    prot: function () { return protList([['G', num('l3-g')], ['NaL', num('l3-na')], ['A', num('l3-a')], ['KL', num('l3-k')]]); },
-    cfg: function (seed) { return { seed: seed, dur: 60, proteins: this.prot(), particles: [{ s: 'G', side: 'out', n: 100 }, { s: 'Na', side: 'out', n: 50 }, { s: 'Na', side: 'in', n: 8 }, { s: 'K', side: 'out', n: 8 }, { s: 'K', side: 'in', n: 50 }] }; },
+    prot: function () { return protList([['G', num('l3-g')], ['A', num('l3-a')]]); },
+    cfg: function (seed) { return { seed: seed, dur: 60, proteins: this.prot(), particles: [{ s: 'G', side: 'out', n: 100 }] }; },
     even: 50, evenLabel: 'evened out (50 of 100)',
-    track: [{ k: 'G|in', label: 'Glucose inside', max: 100 }, { k: 'Na|in', label: 'Na⁺ inside', max: 100 }, { k: 'K|in', label: 'K⁺ inside', max: 100 }],
-    preview: function () { previewLive(this.cfg(3), 'Outside: 100 glucose (G), 50 sodium ions, 8 potassium ions. Inside: 8 sodium ions, 50 potassium ions. ' + protText(this.prot())); },
+    track: [{ k: 'G|in', label: 'Glucose inside', max: 100 }],
+    preview: function () { previewLive(this.cfg(3), 'Outside: 100 glucose (G). Inside: none. ' + protText(this.prot())); },
     validate: function () { var c = this.cost(); if (c > 10) return 'That build costs ' + c + ' points. You have 10.'; },
     test: function (run) {
-      var c = run.counts[60], g = num('l3-g'), a = num('l3-a'), na = num('l3-na'), k = num('l3-k'), msg = [];
+      var c = run.counts[60], g = num('l3-g'), a = num('l3-a'), msg = [];
       msg.push(g ? 'Glucose moved in through ' + g + ' transporter' + (g > 1 ? 's' : '') + ', from high (outside) to low (inside): ' + c['G|in'] + ' glucose inside after 60 seconds' + (c['G|in'] >= 25 ? '.' : ', short of the 25 you need.') : 'With no glucose transporters, glucose stayed outside. The bilayer blocks it.');
-      if (na) msg.push('Sodium channels let Na⁺ flood in, down its gradient: inside Na⁺ rose from 8 to ' + c['Na|in'] + '. With no pumps to push it back out, the cell lost its ion balance.');
-      if (k) msg.push('Potassium channels let K⁺ leak out, down its gradient: inside K⁺ fell from 50 to ' + c['K|in'] + '. With no pumps to bring it back, the cell lost its ion balance.');
-      if (a) msg.push('Aquaporins let water through, but water was already balanced, so nothing changed. Those points were wasted.');
-      return { pass: c['G|in'] >= 25 && !na && !k, msg: msg };
+      if (a) msg.push('Aquaporins only carry water, so no glucose went through them. Those points were wasted.');
+      return { pass: c['G|in'] >= 25, msg: msg };
     },
     efficient: function () { return num('l3-g') <= 2 && num('l3-a') === 0; },
     effText: 'a small build: 1 or 2 glucose transporters and nothing else',
     fin: function () { return num('l3-g') * 6 + num('l3-a'); },
-    takeaway: '<strong>Facilitated diffusion</strong>: transport proteins are specific (a glucose transporter only carries glucose), and they only move things downhill, from high to low concentration, with no ATP. More transporters make it faster, but glucose inside never climbs above the outside level.'
+    takeaway: '<strong>Facilitated diffusion</strong>: transport proteins are specific (a glucose transporter only carries glucose, and an aquaporin only carries water), and they only move things downhill, from high to low concentration, with no ATP. More transporters make it faster, but glucose inside never climbs above the outside level.'
   });
 
-  // Level 4: osmosis (live, modeled)
+  // Level 4: osmosis, mystery cell (live, modeled)
+  var MYST = [0.4, 0.5, 0.6, 0.7, 1.1, 1.2, 1.3, 1.4, 1.6, 1.8], osmoLog = [];
+  function mystIdx() { return (baseSeed >>> 0) % MYST.length; }
   L.push({
     live: true,
     title: 'Water balance',
-    mission: '<p>Red blood cells float in blood plasma, which is about <strong>0.9% salt</strong>. Water crosses membranes by <strong>osmosis</strong>: it moves toward the side with more dissolved particles. When doctors give fluids through an IV, the bag\'s salt level matters.</p><p><strong>Mission:</strong> choose the salt level for an IV bag that keeps red blood cells between <strong>90% and 110%</strong> of their normal volume. Each run shows 10 minutes.</p>',
+    mission: '<p>Water crosses membranes by <strong>osmosis</strong>: it moves toward the side with more dissolved particles. Different kinds of cells hold different amounts of dissolved particles inside, so each kind has its own balance point.</p><p>You have a <strong>mystery cell</strong>. Nobody has told you how salty its inside is.</p><p><strong>Mission:</strong> find the salt level where the mystery cell stays at its normal size, between <strong>98% and 102%</strong> after 10 minutes. Run as many salt levels as you need, and use your data to narrow it down.</p>',
     predict: [
-      { q: 'Red blood cells are dropped into pure water (0% salt). The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 0, why: 'pure water is hypotonic: there are more dissolved particles inside the cell, so water rushes in' },
-      { q: 'Red blood cells are dropped into 0.9% salt water. The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 2, why: '0.9% matches the inside of the cell (isotonic), so water moves in and out equally' },
-      { q: 'Red blood cells are dropped into 3% salt water. The cells will…', opts: ['swell, and may burst', 'shrink', 'stay the same size'], ans: 1, why: '3% is hypertonic: more dissolved particles outside pull water out of the cell' },
-      { q: 'Adding more aquaporins (water channels) to the cell changes…', opts: ['how fast water moves', 'which direction water moves', 'how big the cell ends up'], ans: 0, why: 'channels speed water up, but the direction and the final size depend only on the salt difference' }
+      { q: 'In one run, the mystery cell swells. Compared with the inside of the cell, the solution outside has…', opts: ['less dissolved salt (hypotonic)', 'more dissolved salt (hypertonic)', 'the same amount of salt (isotonic)'], ans: 0, why: 'water moves toward the side with more dissolved particles; if it moved into the cell, the inside had more' },
+      { q: 'In another run, the mystery cell shrinks. To find its balance point, your next run should use…', opts: ['less salt', 'more salt', 'the same salt, with a longer run'], ans: 0, why: 'shrinking means the outside was saltier than the inside (hypertonic), so the balance point is lower' },
+      { q: 'At the cell\'s balance point, water molecules…', opts: ['keep crossing the membrane, the same amount in as out', 'stop crossing the membrane'], ans: 0, why: 'this is dynamic equilibrium again, just like oxygen in Level 2: water still moves both ways, so the size stops changing' }
     ],
-    build: function () { return slider('l4-s', 'Salt in the IV solution', 0, 3, 0.1, 0, '%', 1) + slider('l4-a', 'Aquaporins on each cell', 0, 5, 1, 2) + '<p>Tip: try a few aquaporin settings at the same salt level and compare the graphs.</p>'; },
-    run: function () { return osmoRun(num('l4-s'), num('l4-a')); },
+    build: function () { return slider('l4-s', 'Salt in the solution around the cell', 0, 3, 0.1, 0, '%', 1); },
+    run: function () { return osmoRun(num('l4-s'), 2, MYST[mystIdx()]); },
     track: [{ k: 'vol', label: 'Cell volume (%)' }],
-    preview: function () { showCanvas(true); var r = this.run(); drawOsmo(r, 0); $('diacap').textContent = 'Live view, before the run. A red blood cell at normal size in ' + r.salt.toFixed(1) + '% salt, with ' + r.aq + ' aquaporins shown as small squares on its edge.'; },
+    preview: function () { showCanvas(true); var r = this.run(); drawOsmo(r, 0); $('diacap').textContent = 'Live view, before the run. The mystery cell at normal size in ' + r.salt.toFixed(1) + '% salt.'; },
     test: function (run) {
-      var s = run.salt, V = run.V[run.V.length - 1], msg = [], half = null;
-      for (var i = 0; i < run.V.length; i++) if (Math.abs(run.V[i] - 1) >= Math.abs(run.Veq - 1) * 0.5) { half = i * run.step; break; }
-      if (run.burstAt !== null) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid was strongly hypotonic. Water rushed in and the cells burst after ' + run.burstAt.toFixed(1) + ' minutes.');
-      else if (s < 0.85) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid was hypotonic to the cells, so water moved in. After 10 minutes the cells were at ' + Math.round(V * 100) + '% of normal.');
-      else if (s > 0.95) msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid was hypertonic to the cells, so water moved out. After 10 minutes the cells were at ' + Math.round(V * 100) + '% of normal.');
-      else msg.push('At ' + s.toFixed(1) + '% salt, the IV fluid matched the inside of the cells (isotonic). Water moved in and out equally, and the cells stayed at ' + Math.round(V * 100) + '% of normal.');
-      if (Math.abs(run.Veq - 1) < 0.03) msg.push('Because water moved both ways equally, the aquaporins made no visible difference here. Try a salt level that isn\'t isotonic to see what they do.');
-      else if (half !== null && run.burstAt === null) msg.push('With ' + run.aq + ' aquaporin' + (run.aq === 1 ? '' : 's') + ', the cells got halfway to their final size in about ' + half.toFixed(1) + ' minutes. Aquaporins change the speed, not where the cell ends up.');
-      return { pass: run.burstAt === null && V >= 0.9 && V <= 1.1, msg: msg };
+      var s = run.salt, V = run.V[run.V.length - 1], pct = Math.round(V * 100), msg = [];
+      if (run.burstAt !== null) msg.push('At ' + s.toFixed(1) + '% salt, water rushed into the mystery cell and it burst after ' + run.burstAt.toFixed(1) + ' minutes. The solution was strongly hypotonic to the cell.');
+      else if (pct > 102) msg.push('At ' + s.toFixed(1) + '% salt, water moved into the mystery cell and it swelled to ' + pct + '% of normal. The solution was hypotonic to the cell.');
+      else if (pct < 98) msg.push('At ' + s.toFixed(1) + '% salt, water moved out of the mystery cell and it shrank to ' + pct + '% of normal. The solution was hypertonic to the cell.');
+      else msg.push('At ' + s.toFixed(1) + '% salt, water moved in and out equally and the mystery cell stayed at ' + pct + '% of normal. You found its balance point: this solution is isotonic to the cell.');
+      osmoLog.push([s, run.burstAt !== null ? 'burst' : pct + '%']);
+      var t = '<div class="table-wrap"><table class="compact"><caption>Your runs so far</caption><thead><tr><th scope="col">Run</th><th scope="col">Salt</th><th scope="col">Cell size after 10 minutes</th></tr></thead><tbody>';
+      osmoLog.forEach(function (e, i) { t += '<tr><th scope="row">' + (i + 1) + '</th><td class="num">' + e[0].toFixed(1) + '%</td><td class="num">' + e[1] + '</td></tr>'; });
+      msg.push(t + '</tbody></table></div>');
+      return { pass: run.burstAt === null && pct >= 98 && pct <= 102, msg: msg };
     },
+    efficient: function () { return osmoLog.length <= 4; },
+    effText: 'a strategy that finds it in 4 runs or fewer',
+    extraData: function () { return 'Runs tried (salt, cell size after 10 minutes): ' + osmoLog.map(function (e) { return e[0].toFixed(1) + '% = ' + e[1]; }).join('; ') + '\n'; },
     fin: function () { return Math.round(num('l4-s') * 10); },
-    takeaway: '<strong>Osmosis</strong>: water moves toward the side with more dissolved particles (less free water). Hypotonic fluid swells cells, hypertonic fluid shrinks them, and isotonic fluid leaves them alone. That is why standard IV saline is 0.9% salt.'
+    fin2: function () { return mystIdx(); },
+    takeaway: '<strong>Osmosis</strong>: water moves toward the side with more dissolved particles. A hypotonic solution swells a cell, a hypertonic one shrinks it, and an isotonic one leaves it alone. Every kind of cell has its own balance point. For human red blood cells it is about 0.9% salt, which is why standard IV saline is 0.9%.'
   });
 
   // Level 5: pump (live)
@@ -1146,7 +1152,7 @@
       st.data = dataText(run, lv.track);
     } else {
       if (!lv.buildCheck) st.att++;
-      if (r.pass) { tail = passLevel(lv, st); if (run) st.data = dataText(run, lv.track); }
+      if (r.pass) { tail = passLevel(lv, st); if (run) st.data = dataText(run, lv.track) + (lv.extraData ? lv.extraData() : ''); }
       else tail = '<p>Change your build in Step 2 and run again.</p>';
       h = resultBox(r.pass, (lv.live ? 'Run ' + st.runs : 'Test ' + st.att) + ': ' + (r.pass ? 'Passed!' : 'Not yet.'), r.msg, tail);
     }
@@ -1211,7 +1217,7 @@
   function finText(i, s) {
     var f = s.fin;
     if (i === 2) return Math.floor(f / 6) + ' glucose transporters, ' + (f % 6) + ' aquaporins';
-    if (i === 3) return (f / 10).toFixed(1) + '% salt';
+    if (i === 3) return (f / 10).toFixed(1) + '% salt (mystery cell balance: ' + MYST[s.fin2 % MYST.length].toFixed(1) + '%)';
     if (i === 4) return f + ' pumps, ' + (s.fin2 * 10) + ' ATP';
     if (i === 7) return 'vaccine history option ' + (f + 1);
     if (i === 8) return (45 + 5 * Math.floor(f / 2)) + '% unsaturated today, ' + (35 + 5 * (f % 2)) + '% future';
