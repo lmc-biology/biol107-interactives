@@ -40,6 +40,14 @@
   .ha-panels { display: flex; flex-wrap: wrap; gap: 8px; }
   .ha-panels svg { display: block; flex: 1 1 320px; max-width: 520px; height: auto; }
   .ha-fig figcaption { font-size: 0.95rem; margin-top: 6px; }
+  .table-wrap:focus-visible, summary:focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+  .bar { display: block; height: 10px; margin-top: 4px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .sharecell { min-width: 120px; }
+  .small { font-size: 0.92rem; }
+  .tag { display: inline-block; border: 1px solid var(--accent); border-radius: 4px; padding: 0 6px; font-size: 0.85rem; font-weight: 400; }
+  details { margin: 10px 0; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: 4px 0; }
+  .steps li { margin: 8px 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 <script src="autosave.js?v=1"></script>
@@ -289,12 +297,42 @@
   <p>People who were infected in past seasons, or vaccinated, have antibodies that fit certain shapes. A strain with more changed letters slips past more of those antibodies.</p>
   <p><strong>Your county and the world.</strong> Flu strains spread around the globe, so how the virus changes is driven by immunity in billions of people, not by one county. Your vaccine choices change how many people in Berrien County get sick. They do not change which strains evolve. That is why Round 2 faces the same virus as Round 1.</p>
   <p>This is a simplified model for learning, not a forecast. Your run is different from everyone else's.</p>
+  <details id="how">
+    <summary>How the simulator calculates your results</summary>
+    <p>After every season you will see these steps worked out with your own numbers.</p>
+    <ol class="steps">
+      <li><strong>Start with everyone.</strong> If no one had any protection, 20% of the county would get sick with flu in a season.</li>
+      <li><strong>Subtract protection from past seasons.</strong> The closer a strain is to a main strain from an earlier season, the more people's antibodies still fit it (see the table below).</li>
+      <li><strong>Subtract direct protection from the vaccine.</strong> Multiply the percent of people vaccinated by the vaccine's effectiveness against the strains going around.</li>
+      <li><strong>Subtract reduced spread.</strong> If direct protection cuts the number of contagious people by 20%, everyone, vaccinated or not, runs into 20% fewer contagious people. So cases drop by another 20%.</li>
+      <li><strong>Estimate hospitalizations.</strong> About 14 of every 1,000 people who get sick with flu are hospitalized.</li>
+    </ol>
+    <div class="table-wrap"><table>
+      <caption>Protection used in the simulator</caption>
+      <thead><tr><th scope="col">Letters different from the closest match</th><th scope="col">Protection from past seasons</th><th scope="col">Vaccine effectiveness</th></tr></thead>
+      <tbody id="protect"></tbody>
+    </table></div>
+    <p><strong>Where the numbers come from</strong></p>
+    <ul>
+      <li>About 8% of people in the U.S. get sick with flu in an average season. Seasons range from 3% to 11% (<a href="https://pubmed.ncbi.nlm.nih.gov/29206909">Tokars and others, 2018</a>). The 20% starting point was chosen so that a season with 40% vaccinated lands near that.</li>
+      <li>In well-matched seasons, a flu shot cuts the risk of a flu doctor visit by 40% to 60% (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC, benefits of flu vaccination</a>).</li>
+      <li>In 2024-2025, about 51 million people in the U.S. got sick with flu and 710,000 were hospitalized, or 14 in 1,000 (<a href="https://www.cdc.gov/flu-burden/php/data-vis-vac/2024-2025-prevented.html">CDC, 2024-2025 season</a>).</li>
+      <li>Reduced spread is hard to measure. When most children in some farming communities were vaccinated, unvaccinated people there had 61% fewer infections (<a href="https://pubmed.ncbi.nlm.nih.gov/20215608/">Loeb and others, 2010</a>). Other studies found less, or no clear effect (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC</a>).</li>
+      <li>The protection values for 1, 2, and 3 or more letters, the protection from past seasons and the reduced-spread rule are choices made for this model, not measurements.</li>
+    </ul>
+    <p><strong>What the model leaves out:</strong> age and health differences, antibodies fading over time, and the extra protection vaccination gives against severe illness.</p>
+  </details>
 </div>
 
 <section id="setup" aria-labelledby="setup-h">
   <h2 id="setup-h">Start</h2>
   <p>Press Start to get your own virus population. Your quiz asks for the run code at the end.</p>
   <div class="row"><button id="start" type="button">Start Round 1</button></div>
+</section>
+
+<section id="season-res" hidden aria-labelledby="res-h">
+  <h2 id="res-h" tabindex="-1">Season results</h2>
+  <div id="result"></div>
 </section>
 
 <section id="play" hidden aria-labelledby="season-h">
@@ -320,12 +358,6 @@
     <p id="formerr" class="err" role="alert"></p>
     <button id="run" type="submit">Run the flu season</button>
   </form>
-  <div id="result" role="status" aria-live="polite"></div>
-</section>
-
-<section id="log-sec" hidden aria-labelledby="log-h">
-  <h2 id="log-h">Your results</h2>
-  <div id="logs"></div>
 </section>
 
 <section id="mid" hidden aria-labelledby="mid-h">
@@ -339,8 +371,13 @@
   <p>Your run code: <span id="code" class="code"></span></p>
   <p>Copy the text below into your quiz. It holds your run code and both rounds.</p>
   <label for="copytext" class="sr-only">Your results as text</label>
-  <textarea id="copytext" rows="16" readonly></textarea>
+  <textarea id="copytext" rows="20" readonly></textarea>
   <div class="row"><button id="copy" type="button" class="secondary">Copy my results</button> <span id="copied" role="status"></span></div>
+</section>
+
+<section id="log-sec" hidden aria-labelledby="log-h">
+  <h2 id="log-h">Your results</h2>
+  <div id="logs"></div>
 </section>
 
 <section aria-labelledby="check-h">
@@ -361,6 +398,8 @@
   var SITES = 8, N = 400, SEASONS = 6, POP = 153000, SHIFT_SEASON = 5, MU = 0.004, NCAND = 5, R2MIN = 7;
   var AA = 'ACDEGKNST', NOVEL = 'FHILMPQRVWY';
   var PAST = [0.75, 0.55, 0.35, 0.15], VAX = [0.60, 0.45, 0.25, 0.10];
+  // ATTACK: share who would get sick if no one had any protection. HOSP: hospitalizations per case.
+  var ATTACK = 0.20, HOSP = 0.014;
   var PRICE = { 1: 20, 3: 35 }, SIDE = { 1: 0.01, 3: 0.015 };
 
   function rng(seed) {
@@ -373,14 +412,14 @@
   }
   function ham(a, b) { var d = 0; for (var i = 0; i < SITES; i++) if (a[i] !== b[i]) d++; return d; }
   function cap(d) { return Math.min(d, 3); }
-  function vaxEff(s, vax) { var e = 0; for (var i = 0; i < vax.length; i++) e = Math.max(e, VAX[cap(ham(s, vax[i]))]); return e; }
+  function closest(s, list) { return Math.min.apply(null, list.map(function (x) { return ham(s, x); })); }
 
   function Sim(seed) {
     this.r = rng(seed); this.seed = seed;
     var s = ''; for (var i = 0; i < SITES; i++) s += AA[Math.floor(this.r() * AA.length)];
-    this.last = s; this.mem = [s]; this.pop = {}; this.pop[s] = N; this.season = 1; this.rows = []; this.names = {}; this.nameCount = 0;
+    this.last = s; this.mem = [s]; this.pop = {}; this.pop[s] = N; this.season = 1; this.rows = []; this.names = {}; this.nameCount = 0; this.order = {}; this.orderCount = 0;
     for (var k = 0; k < 2; k++) {                      // two earlier seasons, so February already shows several strains
-      for (var g = 0; g < 6; g++) this.gen(null, 0);
+      for (var g = 0; g < 6; g++) this.gen();
       var m = this.top(1)[0]; this.last = m; if (this.mem.indexOf(m) < 0) this.mem.push(m);
     }
     this.offseason();
@@ -389,15 +428,12 @@
     if (!this.names[s]) { this.nameCount++; this.names[s] = 'Strain ' + this.nameCount; }
     return this.names[s];
   };
-  Sim.prototype.susc = function (s, vax, cov) {
-    var best = 0; for (var i = 0; i < this.mem.length; i++) best = Math.max(best, PAST[cap(ham(s, this.mem[i]))]);
-    var p = 1 - best;
-    if (vax && vax.length) p *= 1 - cov * vaxEff(s, vax);
-    return p;
-  };
-  Sim.prototype.gen = function (vax, cov) {
+  // List position of February candidates. Run codes store picks by position, so this must not depend on display names.
+  Sim.prototype.listed = function (s) { if (!this.order[s]) this.order[s] = ++this.orderCount; };
+  Sim.prototype.susc = function (s) { return 1 - PAST[cap(closest(s, this.mem))]; };
+  Sim.prototype.gen = function () {
     var r = this.r, keys = Object.keys(this.pop).sort(), w = [], tot = 0, i;
-    for (i = 0; i < keys.length; i++) { var x = this.pop[keys[i]] * this.susc(keys[i], vax, cov); w.push(x); tot += x; }
+    for (i = 0; i < keys.length; i++) { var x = this.pop[keys[i]] * this.susc(keys[i]); w.push(x); tot += x; }
     var next = {};
     for (var n = 0; n < N; n++) {
       var u = r() * tot, k = 0;
@@ -417,7 +453,7 @@
     return Object.keys(this.pop).sort(function (a, b) { return self.pop[b] - self.pop[a] || (a < b ? -1 : 1); }).slice(0, k);
   };
   Sim.prototype.offseason = function () {
-    for (var g = 0; g < 3; g++) this.gen(null, 0);
+    for (var g = 0; g < 3; g++) this.gen();
     this.shifted = false;
     if (this.season === SHIFT_SEASON) {
       var s = ''; for (var i = 0; i < SITES; i++) s += NOVEL[Math.floor(this.r() * NOVEL.length)];
@@ -431,21 +467,37 @@
     }
     if (this.shifted && c.indexOf(this.shifted) < 0) c[c.length - 1] = this.shifted;
     var self = this;
-    c.slice().sort().forEach(function (x) { self.nameOf(x); });           // new names in letter order, not by how common
-    c.sort(function (a, b) { return +self.names[a].slice(7) - +self.names[b].slice(7); });
+    c.slice().sort().forEach(function (x) { self.nameOf(x); self.listed(x); });           // new names in letter order, not by how common
+    c.sort(function (a, b) { return self.order[a] - self.order[b]; });
     this.cands = c;
+  };
+  // Cases for one season, strain by strain. Call before offseason(), which changes this.pop.
+  Sim.prototype.burden = function (vax, cov) {
+    var self = this, keys = this.top(Infinity), raw = 0, blocked = 0;
+    var list = keys.map(function (s) {
+      var dv = closest(s, vax), dp = closest(s, self.mem), ve = VAX[cap(dv)], b = POP * ATTACK * (self.pop[s] / N) * self.susc(s);
+      raw += b; blocked += b * ve;
+      return { seq: s, n: self.pop[s], share: self.pop[s] / N, dv: dv, dp: dp, ve: ve, raw: b };
+    });
+    var ve = blocked / raw, direct = cov * ve;          // average effectiveness; share of cases the vaccine blocks directly
+    var spread = 1 - direct;                            // reduced spread: that many fewer contagious people for everyone to meet
+    var base = 0, cases = 0;
+    list.forEach(function (x) { x.base = Math.round(x.raw); x.cases = Math.round(x.raw * (1 - cov * x.ve) * spread); base += x.base; cases += x.cases; });
+    var common = list.filter(function (x) { return x.share >= 0.01; });
+    common.map(function (x) { return x.seq; }).sort().forEach(function (s) { self.nameOf(s); });
+    common.forEach(function (x) { x.name = self.nameOf(x.seq); });
+    return { strains: common, rare: list.filter(function (x) { return x.share < 0.01; }), ve: ve, direct: direct, base: base, cases: cases };
   };
   Sim.prototype.play = function (picks, covStep) {
     var vax = picks.map(function (i) { return this.cands[i]; }, this), cov = covStep / 10, self = this;
-    for (var g = 0; g < 6; g++) this.gen(null, 0);   // flu evolves worldwide; one county's vaccines don't steer it
-    var main = this.top(1)[0], tot = 0, sv = 0, s0 = 0;
-    Object.keys(this.pop).forEach(function (s) { var n = self.pop[s]; tot += n; sv += n * self.susc(s, vax, cov); s0 += n * self.susc(s, null, 0); });
-    var cases = Math.round(POP * 0.25 * sv / tot), base = Math.round(POP * 0.25 * s0 / tot);
-    var d = Math.min.apply(null, vax.map(function (v) { return ham(main, v); }));
-    var doses = Math.round(POP * cov), type = picks.length;
+    for (var g = 0; g < 6; g++) this.gen();   // flu evolves worldwide; one county's vaccines don't steer it
+    var main = this.top(1)[0]; this.listed(main);
+    var b = this.burden(vax, cov), doses = Math.round(POP * cov), type = picks.length;
     var row = { season: this.season, type: type, vax: vax.map(function (v) { return self.nameOf(v); }), vaxSeq: vax, cov: covStep * 10, main: this.nameOf(main), mainSeq: main,
-      diff: d, ve: Math.round(vaxEff(main, vax) * 100), cases: cases, base: base, prevented: base - cases,
+      diff: closest(main, vax), ve: Math.round(VAX[cap(closest(main, vax))] * 100), veAll: b.ve, mainShare: this.pop[main] / N, strains: b.strains, rare: b.rare, direct: b.direct,
+      cases: b.cases, base: b.base, prevented: b.base - b.cases, hosp: Math.round(b.cases * HOSP), hospBase: Math.round(b.base * HOSP),
       cost: doses * PRICE[type], side: Math.round(doses * SIDE[type]), shift: !!this.shifted, picks: picks, covStep: covStep };
+    row.hospPrevented = row.hospBase - row.hosp;
     this.rows.push(row);
     this.last = main; if (this.mem.indexOf(main) < 0) this.mem.push(main); this.season++;
     if (this.season <= SEASONS) this.offseason();
@@ -475,25 +527,79 @@
   function fmt(n) { return n.toLocaleString('en-US'); }
   function money(n) { return '$' + fmt(n); }
   function vaxLabel(r) { return (r.type === 3 ? 'Trivalent: ' : 'Standard: ') + r.vax.join(', '); }
-  function logTable(rows, capt) {
-    var h = '<caption>' + esc(capt) + '</caption><thead><tr><th scope="col">Season</th><th scope="col">Vaccine</th><th scope="col">Coverage</th><th scope="col">Main strain that circulated</th><th scope="col">Letters different from closest vaccine strain</th><th scope="col">Vaccine effectiveness</th><th scope="col">Flu cases</th><th scope="col">Cases if no one was vaccinated</th><th scope="col">Cases prevented</th><th scope="col">Vaccine cost</th><th scope="col">People who missed a day from side effects</th></tr></thead><tbody>';
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function share(x) { return x < 0.01 ? 'under 1%' : pct(x); }
+  function bar(x) { return '<span class="bar" aria-hidden="true" style="width:' + (100 * x).toFixed(1) + '%"></span>'; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function away(d, what) { return d ? plural(d, 'letter') + ' from closest ' + what : 'exact match to a ' + what; }
+  function sum(list, k) { return list.reduce(function (a, x) { return a + x[k]; }, 0); }
+  function wrap(label, table) { return '<div class="table-wrap" tabindex="0" role="region" aria-label="' + esc(label) + '"><table>' + table + '</table></div>'; }
+  function heads(list) { return '<thead><tr>' + list.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead>'; }
+  function num(x) { return '<td class="num">' + x + '</td>'; }
+  function seasonTh(r) { return '<th scope="row">' + r.season + (r.shift ? ' (shift)' : '') + '</th>'; }
+
+  function strainTable(r) {
+    var h = '<caption>All the flu that circulated in season ' + r.season + ', most common strain first</caption>' +
+      heads(['Strain', 'Share of flu', 'Protection from past seasons', 'Vaccine effectiveness', 'Cases if no one was vaccinated', 'Cases']) + '<tbody>';
+    r.strains.forEach(function (x) {
+      h += '<tr><th scope="row">' + esc(x.name) + '<br>' + seqHTML(x.seq) + (x.dv === 0 ? '<br><span class="tag">in your vaccine</span>' : '') + '</th><td class="sharecell">' + share(x.share) + bar(x.share) +
+        '</td><td>' + pct(PAST[cap(x.dp)]) + '<br><span class="small">' + away(x.dp, 'past main strain') + '</span></td><td>' + pct(x.ve) + '<br><span class="small">' + away(x.dv, 'vaccine strain') + '</span></td>' + num(fmt(x.base)) + num(fmt(x.cases)) + '</tr>';
+    });
+    if (r.rare.length) h += '<tr><th scope="row">' + plural(r.rare.length, 'rare strain') + ', under 1% each</th><td class="sharecell">' + share(sum(r.rare, 'share')) + bar(sum(r.rare, 'share')) + '</td><td>varies</td><td>varies</td>' + num(fmt(sum(r.rare, 'base'))) + num(fmt(sum(r.rare, 'cases'))) + '</tr>';
+    h += '<tr><th scope="row">All strains</th><td>100%</td><td>' + pct(1 - r.base / (POP * ATTACK)) + ' on average</td><td>' + pct(r.veAll) + ' on average</td>' + num(fmt(r.base)) + num(fmt(r.cases)) + '</tr></tbody>';
+    h = wrap('Strains in season ' + r.season, h);
+    if (r.rare.length) h += '<details><summary>List the rare strains</summary><ul>' + r.rare.map(function (x) {
+      return '<li>' + seqHTML(x.seq) + ': ' + (100 * x.share).toFixed(2) + '% of flu, ' + plural(x.dv, 'letter') + ' from closest vaccine strain (' + pct(x.ve) + ' effective)</li>';
+    }).join('') + '</ul></details>';
+    return h + '<p class="small">Shares are rounded, so they may not add to exactly 100%.</p>';
+  }
+  function afterDirect(r) { return Math.round(r.base * (1 - r.direct)); }
+  function mathSteps(r) {
+    var mid = afterDirect(r), all = POP * ATTACK, d = pct(r.direct);
+    return '<ol class="steps">' +
+      '<li><strong>No protection at all:</strong> 20% of ' + fmt(POP) + ' people = ' + fmt(all) + ' cases.</li>' +
+      '<li><strong>Protection from past seasons:</strong> ' + pct(1 - r.base / all) + ' on average, which leaves <strong>' + fmt(r.base) + '</strong> cases if no one was vaccinated.</li>' +
+      '<li><strong>Direct protection from the vaccine:</strong> ' + r.cov + '% vaccinated \u00d7 ' + pct(r.veAll) + ' effective = ' + d + ' fewer cases. That prevents ' + fmt(r.base - mid) + ' and leaves ' + fmt(mid) + '.</li>' +
+      '<li><strong>Reduced spread:</strong> with ' + d + ' fewer contagious people around, everyone\'s chance of catching flu drops by another ' + d + '. That prevents ' + fmt(mid - r.cases) + ' more and leaves <strong>' + fmt(r.cases) + '</strong> cases.</li>' +
+      '<li><strong>Hospitalizations:</strong> 14 in every 1,000 cases = <strong>' + fmt(r.hosp) + '</strong>. With no vaccination it would have been ' + fmt(r.hospBase) + '.</li></ol>';
+  }
+  function riskTable(r) {
+    var none = r.base / POP * 1000, un = none * (1 - r.direct), v = un * (1 - r.veAll);
+    return wrap('Chance of getting sick in season ' + r.season, '<caption>One person\'s chance of getting sick in season ' + r.season + '</caption>' + heads(['Person', 'Sick, out of every 1,000 people like them']) + '<tbody>' +
+      '<tr><th scope="row">Anyone, if no one in the county was vaccinated</th>' + num(Math.round(none)) + '</tr>' +
+      '<tr><th scope="row">Unvaccinated person this season</th>' + num(r.cov === 100 ? 'none' : Math.round(un)) + '</tr>' +
+      '<tr><th scope="row">Vaccinated person this season</th>' + num(r.cov ? Math.round(v) : 'no one was vaccinated') + '</tr></tbody>');
+  }
+  function whyNote(r) {
+    if (!r.cov) return '<p>No one was vaccinated, so no cases were prevented.</p>';
+    return '<p><strong>Why isn\'t the drop in cases the same as vaccine effectiveness?</strong> Effectiveness is how much the vaccine lowers the risk for <em>a person who gets it</em>. Only ' + r.cov + '% of the county got it. ' +
+      'Also, the vaccine was ' + r.ve + '% effective against the main strain, but that strain was ' + pct(r.mainShare) + ' of the flu going around. Across all strains, effectiveness averaged ' + pct(r.veAll) + '.</p>';
+  }
+  function breakdown(r, H) {
+    return '<' + H + '>Every strain that circulated</' + H + '>' + strainTable(r) + '<' + H + '>How your case count was calculated</' + H + '>' + mathSteps(r) + whyNote(r) + riskTable(r);
+  }
+  function logTables(rows, title) {
+    var a = '<caption>' + esc(title) + ', the virus and your vaccine</caption>' + heads(['Season', 'Vaccine', 'Coverage', 'Main strain that circulated', 'Main strain\'s share of flu', 'Letters different from closest vaccine strain', 'Vaccine effectiveness against main strain', 'Average effectiveness against all strains']) + '<tbody>';
+    var b = '<caption>' + esc(title) + ', what happened</caption>' + heads(['Season', 'Cases if no one was vaccinated', 'Flu cases', 'Cases prevented', 'Hospitalizations', 'Hospitalizations prevented', 'Vaccine cost', 'People who missed a day from side effects']) + '<tbody>';
     rows.forEach(function (r) {
-      h += '<tr><th scope="row">' + r.season + (r.shift ? ' (shift)' : '') + '</th><td>' + esc(vaxLabel(r)) + '</td><td class="num">' + r.cov + '%</td><td>' + esc(r.main) + '<br>' + seqHTML(r.mainSeq) +
-        '</td><td class="num">' + r.diff + '</td><td class="num">' + r.ve + '%</td><td class="num">' + fmt(r.cases) + '</td><td class="num">' + fmt(r.base) + '</td><td class="num">' + fmt(r.prevented) + '</td><td class="num">' + money(r.cost) + '</td><td class="num">' + fmt(r.side) + '</td></tr>';
+      a += '<tr>' + seasonTh(r) + '<td>' + esc(vaxLabel(r)) + '</td>' + num(r.cov + '%') + '<td>' + esc(r.main) + '<br>' + seqHTML(r.mainSeq) + '</td>' + num(pct(r.mainShare)) + num(r.diff) + num(r.ve + '%') + num(pct(r.veAll)) + '</tr>';
+      b += '<tr>' + seasonTh(r) + num(fmt(r.base)) + num(fmt(r.cases)) + num(fmt(r.prevented)) + num(fmt(r.hosp)) + num(fmt(r.hospPrevented)) + num(money(r.cost)) + num(fmt(r.side)) + '</tr>';
     });
     var t = totals(rows);
-    h += '<tr><th scope="row">Total</th><td></td><td></td><td></td><td></td><td></td><td class="num">' + fmt(t.cases) + '</td><td></td><td class="num">' + fmt(t.prevented) + '</td><td class="num">' + money(t.cost) + '</td><td class="num">' + fmt(t.side) + '</td></tr>';
-    return h + '</tbody>';
+    b += '<tr><th scope="row">Total</th>' + num(fmt(t.base)) + num(fmt(t.cases)) + num(fmt(t.prevented)) + num(fmt(t.hosp)) + num(fmt(t.hospPrevented)) + num(money(t.cost)) + num(fmt(t.side)) + '</tr>';
+    return wrap(title + ', the virus and your vaccine', a + '</tbody>') + wrap(title + ', what happened', b + '</tbody>') +
+      rows.map(function (r) { return '<details><summary>' + esc(title) + ', season ' + r.season + ': all strains and the math</summary>' + breakdown(r, 'h4') + '</details>'; }).join('');
   }
-  function totals(rows) { var t = { cases: 0, prevented: 0, cost: 0, side: 0 }; rows.forEach(function (r) { t.cases += r.cases; t.prevented += r.prevented; t.cost += r.cost; t.side += r.side; }); return t; }
+  function totals(rows) { var t = {}; ['base', 'cases', 'prevented', 'hosp', 'hospPrevented', 'cost', 'side'].forEach(function (k) { t[k] = sum(rows, k); }); return t; }
   function roundText(label, rows) {
     var t = label + '\n';
     rows.forEach(function (r) {
-      t += 'Season ' + r.season + (r.shift ? ' (antigenic shift)' : '') + ': ' + vaxLabel(r) + ', coverage ' + r.cov + '%, main strain ' + r.main + ' ' + r.mainSeq + ', ' + r.diff + ' letters from closest vaccine strain, effectiveness ' + r.ve +
-        '%, cases ' + fmt(r.cases) + ', cases with no vaccination ' + fmt(r.base) + ', prevented ' + fmt(r.prevented) + ', vaccine cost ' + money(r.cost) + ', side-effect sick days ' + fmt(r.side) + '\n';
+      t += 'Season ' + r.season + (r.shift ? ' (antigenic shift)' : '') + ': ' + vaxLabel(r) + ', coverage ' + r.cov + '%, main strain ' + r.main + ' ' + r.mainSeq + ' (' + pct(r.mainShare) + ' of flu), ' + plural(r.diff, 'letter') + ' from closest vaccine strain, effectiveness ' + r.ve +
+        '% against main strain and ' + pct(r.veAll) + ' averaged over all strains, cases ' + fmt(r.cases) + ', cases with no vaccination ' + fmt(r.base) + ', prevented ' + fmt(r.prevented) + ', hospitalizations ' + fmt(r.hosp) + ', hospitalizations prevented ' + fmt(r.hospPrevented) + ', vaccine cost ' + money(r.cost) + ', side-effect sick days ' + fmt(r.side) + '\n';
+      t += '  Strains: ' + r.strains.map(function (x) { return x.name + ' ' + x.seq + ' ' + pct(x.share); }).join(', ') + (r.rare.length ? ', ' + plural(r.rare.length, 'rare strain') + ' ' + share(sum(r.rare, 'share')) : '') + '\n';
     });
     var s = totals(rows);
-    return t + 'Totals: cases ' + fmt(s.cases) + ', prevented ' + fmt(s.prevented) + ', vaccine cost ' + money(s.cost) + ', side-effect sick days ' + fmt(s.side) + '\n';
+    return t + 'Totals: cases ' + fmt(s.cases) + ', prevented ' + fmt(s.prevented) + ', hospitalizations ' + fmt(s.hosp) + ', hospitalizations prevented ' + fmt(s.hospPrevented) + ', vaccine cost ' + money(s.cost) + ', side-effect sick days ' + fmt(s.side) + '\n';
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -501,7 +607,7 @@
 
   function drawLogs() {
     var h = '';
-    rounds.forEach(function (rows, i) { if (rows.length) h += '<div class="table-wrap"><table>' + logTable(rows, 'Round ' + (i + 1) + (i ? ': at least 70% vaccinated' : '')) + '</table></div>'; });
+    rounds.forEach(function (rows, i) { if (rows.length) h += '<h3>Round ' + (i + 1) + (i ? ': at least 70% vaccinated' : '') + '</h3>' + logTables(rows, 'Round ' + (i + 1)); });
     $('logs').innerHTML = h; $('log-sec').hidden = !h;
   }
   function vtype() { var x = document.querySelector('input[name=vtype]:checked'); return x ? +x.value : 0; }
@@ -521,11 +627,13 @@
       sn.hidden = false;
       sn.innerHTML = '<p><strong>Alert:</strong> a pig farm reports a new flu strain. A pig cell was infected by a human flu virus and a bird flu virus at once, and their gene segments mixed. The new strain\'s surface protein is completely different. Almost no one has antibodies to it.</p>';
     } else sn.hidden = true;
-    var tot = 0; Object.keys(sim.pop).forEach(function (s) { tot += sim.pop[s]; });
+    var tot = 0, offered = 0; Object.keys(sim.pop).forEach(function (s) { tot += sim.pop[s]; });
     var h = '<caption>Strains found in flu samples this February</caption><thead><tr><th scope="col">Strain</th><th scope="col">Surface protein shape (letters changed since last season\'s main strain in bold)</th><th scope="col">Share of samples</th><th scope="col">Letters different from last season\'s main strain</th></tr></thead><tbody>';
     sim.cands.forEach(function (s) {
-      h += '<tr><th scope="row">' + esc(sim.nameOf(s)) + '</th><td>' + seqHTML(s, sim.last) + '</td><td class="num">' + (100 * (sim.pop[s] || 0) / tot < 1 ? 'under 1%' : Math.round(100 * (sim.pop[s] || 0) / tot) + '%') + '</td><td class="num">' + ham(s, sim.last) + '</td></tr>';
+      offered += (sim.pop[s] || 0) / tot;
+      h += '<tr><th scope="row">' + esc(sim.nameOf(s)) + '</th><td>' + seqHTML(s, sim.last) + '</td><td class="sharecell">' + share((sim.pop[s] || 0) / tot) + bar((sim.pop[s] || 0) / tot) + '</td><td class="num">' + ham(s, sim.last) + '</td></tr>';
     });
+    if (offered < 0.9999) h += '<tr><th scope="row">All other strains</th><td>Not available for this year\'s vaccine</td><td class="sharecell">' + share(1 - offered) + bar(1 - offered) + '</td><td>varies</td></tr>';
     $('surv').innerHTML = h + '</tbody>';
     document.querySelectorAll('input[name=vtype]').forEach(function (x) { x.checked = false; });
     drawChoices();
@@ -538,10 +646,11 @@
     if (r === 2) { cov.min = R2MIN * 10; if (+cov.value < R2MIN * 10) cov.value = R2MIN * 10; $('covnote').textContent = 'Round 2: at least 70% of the county gets vaccinated. You can go higher.'; }
     else { cov.min = 0; cov.value = 40; $('covnote').textContent = 'In recent years, fewer than half of Michigan adults got a flu shot. You can change this each season.'; }
     $('covout').textContent = cov.value + '%';
-    $('play').hidden = false; $('mid').hidden = true; $('result').innerHTML = '';
+    $('play').hidden = false; $('mid').hidden = true; $('season-res').hidden = true; $('result').innerHTML = '';
     showSeason(); drawLogs();
     $('season-h').setAttribute('tabindex', '-1'); $('season-h').focus();
   }
+  $('protect').innerHTML = PAST.map(function (p, d) { return '<tr><th scope="row">' + (d === 0 ? '0 (exact match)' : d === 3 ? '3 or more' : d) + '</th>' + num(pct(p)) + num(pct(VAX[d])) + '</tr>'; }).join('');
   $('start').addEventListener('click', function () {
     seed = Math.floor(Math.random() * 2176782335); rounds = [];
     $('done').hidden = true; begin(1);
@@ -558,15 +667,17 @@
     $('formerr').textContent = ''; $('run').disabled = true;
     var r = sim.play(picks, +$('cov').value / 10);
     rounds[round - 1].push(r); drawLogs();
-    $('result').innerHTML = '<p><strong>Round ' + round + ', season ' + r.season + ' results:</strong> the main strain was ' + esc(r.main) + ', ' + r.diff + ' letter' + (r.diff === 1 ? '' : 's') + ' different from the closest strain in your vaccine. Vaccine effectiveness: ' + r.ve + '%. Flu cases in the county: ' +
-      fmt(r.cases) + '. Without any vaccination there would have been ' + fmt(r.base) + ', so vaccination prevented ' + fmt(r.prevented) + ' cases. The vaccine cost ' + money(r.cost) + ', and ' + fmt(r.side) + ' people missed a day from side effects.</p>';
-    if (sim.season <= SEASONS) { showSeason(); return; }
+    $('res-h').textContent = 'Round ' + round + ', season ' + r.season + ' results';
+    $('result').innerHTML = '<div class="note"><p><strong>' + fmt(r.cases) + ' people got sick and ' + fmt(r.hosp) + ' were hospitalized.</strong> Without any vaccination it would have been ' + fmt(r.base) + ' sick and ' + fmt(r.hospBase) + ' hospitalized. Vaccination prevented ' +
+      fmt(r.prevented) + ' cases (' + pct(r.prevented / r.base) + ').</p><p>The main strain was ' + esc(r.main) + ', ' + pct(r.mainShare) + ' of the flu going around and ' + plural(r.diff, 'letter') + ' different from the closest strain in your vaccine. The vaccine cost ' + money(r.cost) + ', and ' + fmt(r.side) + ' people missed a day from side effects.</p></div>' + breakdown(r, 'h3');
+    $('season-res').hidden = false;
+    if (sim.season <= SEASONS) { showSeason(); $('res-h').focus(); return; }
     $('play').hidden = true;
-    if (round === 1) { $('mid').hidden = false; $('mid-h').setAttribute('tabindex', '-1'); $('mid-h').focus(); return; }
+    if (round === 1) { $('mid').hidden = false; $('res-h').focus(); return; }
     var code = makeCode(seed, rounds);
     $('done').hidden = false; $('code').textContent = code;
     $('copytext').value = 'Flu Drift Simulator run code: ' + code + '\n\n' + roundText('Round 1', rounds[0]) + '\n' + roundText('Round 2 (at least 70% vaccinated)', rounds[1]);
-    $('done-h').setAttribute('tabindex', '-1'); $('done-h').focus();
+    $('res-h').focus();
   });
   $('copy').addEventListener('click', function () {
     var t = $('copytext'); t.focus(); t.select(); var ok = false;
@@ -580,7 +691,7 @@
     var h = '';
     p.rounds.forEach(function (toks, i) {
       var s = new Sim(p.seed); toks.forEach(function (t) { s.play(t.picks, t.cov); });
-      h += '<div class="table-wrap"><table>' + logTable(s.rows, 'Replay, Round ' + (i + 1)) + '</table></div>';
+      h += '<h3>Replay, Round ' + (i + 1) + '</h3>' + logTables(s.rows, 'Replay, Round ' + (i + 1));
     });
     out.innerHTML = h;
   });
