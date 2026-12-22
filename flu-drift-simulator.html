@@ -44,9 +44,10 @@
   .bar { display: block; height: 10px; margin-top: 4px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
   .sharecell { min-width: 120px; }
   .small { font-size: 0.92rem; }
-  .tag { display: inline-block; border: 1px solid var(--accent); border-radius: 4px; padding: 0 6px; font-size: 0.85rem; font-weight: 400; }
   details { margin: 10px 0; }
   summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: 4px 0; }
+  #logs table, #checkout table { font-size: 0.85rem; }
+  #logs .seq, #checkout .seq { font-size: 0.95rem; }
   .steps li { margin: 8px 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
@@ -294,33 +295,23 @@
     </div>
     <figcaption>Each letter in the simulator stands for the shape of one spot on hemagglutinin. One copying mistake in the H gene changes one spot's shape, so old antibodies no longer fit it, and one letter changes.</figcaption>
   </figure>
-  <p>People who were infected in past seasons, or vaccinated, have antibodies that fit certain shapes. A strain with more changed letters slips past more of those antibodies.</p>
-  <p><strong>Your county and the world.</strong> Flu strains spread around the globe, so how the virus changes is driven by immunity in billions of people, not by one county. Your vaccine choices change how many people in Berrien County get sick. They do not change which strains evolve. That is why Round 2 faces the same virus as Round 1.</p>
-  <p>This is a simplified model for learning, not a forecast. Your run is different from everyone else's.</p>
+  <p>People who were infected in past seasons, or vaccinated, have antibodies that fit certain shapes. A strain with more changed letters slips past more of them.</p>
+  <p><strong>Your county and the world.</strong> Flu evolves worldwide, so your vaccine choices change how many people in Berrien County get sick, not which strains evolve. That is why Round 2 faces the same virus as Round 1.</p>
+  <p>This is a simplified model, not a forecast. Your run is different from everyone else's.</p>
   <details id="how">
-    <summary>How the simulator calculates your results</summary>
-    <p>After every season you will see these steps worked out with your own numbers.</p>
-    <ol class="steps">
-      <li><strong>Start with everyone.</strong> If no one had any protection, 20% of the county would get sick with flu in a season.</li>
-      <li><strong>Subtract protection from past seasons.</strong> The closer a strain is to a main strain from an earlier season, the more people's antibodies still fit it (see the table below).</li>
-      <li><strong>Subtract direct protection from the vaccine.</strong> Multiply the percent of people vaccinated by the vaccine's effectiveness against the strains going around.</li>
-      <li><strong>Subtract reduced spread.</strong> If direct protection cuts the number of contagious people by 20%, everyone, vaccinated or not, runs into 20% fewer contagious people. So cases drop by another 20%.</li>
-      <li><strong>Estimate hospitalizations.</strong> About 14 of every 1,000 people who get sick with flu are hospitalized.</li>
-    </ol>
+    <summary>Where the numbers come from</summary>
     <div class="table-wrap"><table>
       <caption>Protection used in the simulator</caption>
       <thead><tr><th scope="col">Letters different from the closest match</th><th scope="col">Protection from past seasons</th><th scope="col">Vaccine effectiveness</th></tr></thead>
       <tbody id="protect"></tbody>
     </table></div>
-    <p><strong>Where the numbers come from</strong></p>
     <ul>
-      <li>About 8% of people in the U.S. get sick with flu in an average season. Seasons range from 3% to 11% (<a href="https://pubmed.ncbi.nlm.nih.gov/29206909">Tokars and others, 2018</a>). The 20% starting point was chosen so that a season with 40% vaccinated lands near that.</li>
-      <li>In well-matched seasons, a flu shot cuts the risk of a flu doctor visit by 40% to 60% (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC, benefits of flu vaccination</a>).</li>
-      <li>In 2024-2025, about 51 million people in the U.S. got sick with flu and 710,000 were hospitalized, or 14 in 1,000 (<a href="https://www.cdc.gov/flu-burden/php/data-vis-vac/2024-2025-prevented.html">CDC, 2024-2025 season</a>).</li>
-      <li>Reduced spread is hard to measure. When most children in some farming communities were vaccinated, unvaccinated people there had 61% fewer infections (<a href="https://pubmed.ncbi.nlm.nih.gov/20215608/">Loeb and others, 2010</a>). Other studies found less, or no clear effect (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC</a>).</li>
-      <li>The protection values for 1, 2, and 3 or more letters, the protection from past seasons and the reduced-spread rule are choices made for this model, not measurements.</li>
+      <li><strong>Cases:</strong> 20% of people would get sick if no one had any protection. That puts a season with 40% vaccinated near the real average of about 8% (<a href="https://pubmed.ncbi.nlm.nih.gov/29206909">Tokars and others, 2018</a>).</li>
+      <li><strong>Vaccine effectiveness:</strong> 40% to 60% in well-matched seasons (<a href="https://www.cdc.gov/flu-vaccines-work/benefits/index.html">CDC</a>).</li>
+      <li><strong>Reduced spread:</strong> fewer contagious people means less risk for everyone. This is hard to measure. One study found 61% fewer infections in unvaccinated people (<a href="https://pubmed.ncbi.nlm.nih.gov/20215608/">Loeb and others, 2010</a>). Others found less, or no clear effect.</li>
+      <li><strong>Hospitalizations:</strong> 14 in every 1,000 cases (<a href="https://www.cdc.gov/flu-burden/php/data-vis-vac/2024-2025-prevented.html">CDC, 2024-2025</a>).</li>
     </ul>
-    <p><strong>What the model leaves out:</strong> age and health differences, antibodies fading over time, and the extra protection vaccination gives against severe illness.</p>
+    <p>The other protection values are choices made for this model. It leaves out age, health and antibodies fading over time.</p>
   </details>
 </div>
 
@@ -371,7 +362,7 @@
   <p>Your run code: <span id="code" class="code"></span></p>
   <p>Copy the text below into your quiz. It holds your run code and both rounds.</p>
   <label for="copytext" class="sr-only">Your results as text</label>
-  <textarea id="copytext" rows="20" readonly></textarea>
+  <textarea id="copytext" rows="16" readonly></textarea>
   <div class="row"><button id="copy" type="button" class="secondary">Copy my results</button> <span id="copied" role="status"></span></div>
 </section>
 
@@ -483,10 +474,10 @@
     var spread = 1 - direct;                            // reduced spread: that many fewer contagious people for everyone to meet
     var base = 0, cases = 0;
     list.forEach(function (x) { x.base = Math.round(x.raw); x.cases = Math.round(x.raw * (1 - cov * x.ve) * spread); base += x.base; cases += x.cases; });
-    var common = list.filter(function (x) { return x.share >= 0.01; });
-    common.map(function (x) { return x.seq; }).sort().forEach(function (s) { self.nameOf(s); });
-    common.forEach(function (x) { x.name = self.nameOf(x.seq); });
-    return { strains: common, rare: list.filter(function (x) { return x.share < 0.01; }), ve: ve, direct: direct, base: base, cases: cases };
+    var top = list.slice(0, 3);                         // the strains shown to students; name them in letter order
+    top.map(function (x) { return x.seq; }).sort().forEach(function (s) { self.nameOf(s); });
+    top.forEach(function (x) { x.name = self.nameOf(x.seq); });
+    return { strains: list, ve: ve, direct: direct, base: base, cases: cases };
   };
   Sim.prototype.play = function (picks, covStep) {
     var vax = picks.map(function (i) { return this.cands[i]; }, this), cov = covStep / 10, self = this;
@@ -494,7 +485,7 @@
     var main = this.top(1)[0]; this.listed(main);
     var b = this.burden(vax, cov), doses = Math.round(POP * cov), type = picks.length;
     var row = { season: this.season, type: type, vax: vax.map(function (v) { return self.nameOf(v); }), vaxSeq: vax, cov: covStep * 10, main: this.nameOf(main), mainSeq: main,
-      diff: closest(main, vax), ve: Math.round(VAX[cap(closest(main, vax))] * 100), veAll: b.ve, mainShare: this.pop[main] / N, strains: b.strains, rare: b.rare, direct: b.direct,
+      diff: closest(main, vax), ve: Math.round(VAX[cap(closest(main, vax))] * 100), veAll: b.ve, mainShare: this.pop[main] / N, strains: b.strains, direct: b.direct,
       cases: b.cases, base: b.base, prevented: b.base - b.cases, hosp: Math.round(b.cases * HOSP), hospBase: Math.round(b.base * HOSP),
       cost: doses * PRICE[type], side: Math.round(doses * SIDE[type]), shift: !!this.shifted, picks: picks, covStep: covStep };
     row.hospPrevented = row.hospBase - row.hosp;
@@ -531,7 +522,6 @@
   function share(x) { return x < 0.01 ? 'under 1%' : pct(x); }
   function bar(x) { return '<span class="bar" aria-hidden="true" style="width:' + (100 * x).toFixed(1) + '%"></span>'; }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
-  function away(d, what) { return d ? plural(d, 'letter') + ' from closest ' + what : 'exact match to a ' + what; }
   function sum(list, k) { return list.reduce(function (a, x) { return a + x[k]; }, 0); }
   function wrap(label, table) { return '<div class="table-wrap" tabindex="0" role="region" aria-label="' + esc(label) + '"><table>' + table + '</table></div>'; }
   function heads(list) { return '<thead><tr>' + list.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead>'; }
@@ -539,67 +529,47 @@
   function seasonTh(r) { return '<th scope="row">' + r.season + (r.shift ? ' (shift)' : '') + '</th>'; }
 
   function strainTable(r) {
-    var h = '<caption>All the flu that circulated in season ' + r.season + ', most common strain first</caption>' +
-      heads(['Strain', 'Share of flu', 'Protection from past seasons', 'Vaccine effectiveness', 'Cases if no one was vaccinated', 'Cases']) + '<tbody>';
-    r.strains.forEach(function (x) {
-      h += '<tr><th scope="row">' + esc(x.name) + '<br>' + seqHTML(x.seq) + (x.dv === 0 ? '<br><span class="tag">in your vaccine</span>' : '') + '</th><td class="sharecell">' + share(x.share) + bar(x.share) +
-        '</td><td>' + pct(PAST[cap(x.dp)]) + '<br><span class="small">' + away(x.dp, 'past main strain') + '</span></td><td>' + pct(x.ve) + '<br><span class="small">' + away(x.dv, 'vaccine strain') + '</span></td>' + num(fmt(x.base)) + num(fmt(x.cases)) + '</tr>';
+    var top = r.strains.slice(0, 3), left = 1 - sum(top, 'share');
+    var h = '<caption>Most common strains this season</caption>' + heads(['Strain', 'Share of flu', 'Vaccine effectiveness', 'Cases']) + '<tbody>';
+    top.forEach(function (x) {
+      h += '<tr><th scope="row">' + esc(x.name) + '<br>' + seqHTML(x.seq) + '</th><td class="sharecell">' + share(x.share) + bar(x.share) + '</td><td>' + pct(x.ve) + '<br><span class="small">' +
+        (x.dv ? plural(x.dv, 'letter') + ' from your vaccine' : 'in your vaccine') + '</span></td>' + num(fmt(x.cases)) + '</tr>';
     });
-    if (r.rare.length) h += '<tr><th scope="row">' + plural(r.rare.length, 'rare strain') + ', under 1% each</th><td class="sharecell">' + share(sum(r.rare, 'share')) + bar(sum(r.rare, 'share')) + '</td><td>varies</td><td>varies</td>' + num(fmt(sum(r.rare, 'base'))) + num(fmt(sum(r.rare, 'cases'))) + '</tr>';
-    h += '<tr><th scope="row">All strains</th><td>100%</td><td>' + pct(1 - r.base / (POP * ATTACK)) + ' on average</td><td>' + pct(r.veAll) + ' on average</td>' + num(fmt(r.base)) + num(fmt(r.cases)) + '</tr></tbody>';
-    h = wrap('Strains in season ' + r.season, h);
-    if (r.rare.length) h += '<details><summary>List the rare strains</summary><ul>' + r.rare.map(function (x) {
-      return '<li>' + seqHTML(x.seq) + ': ' + (100 * x.share).toFixed(2) + '% of flu, ' + plural(x.dv, 'letter') + ' from closest vaccine strain (' + pct(x.ve) + ' effective)</li>';
-    }).join('') + '</ul></details>';
-    return h + '<p class="small">Shares are rounded, so they may not add to exactly 100%.</p>';
+    if (left > 0.0001) h += '<tr><th scope="row">All other strains</th><td class="sharecell">' + share(left) + bar(left) + '</td><td>varies</td>' + num(fmt(r.cases - sum(top, 'cases'))) + '</tr>';
+    return wrap('Most common strains this season', h + '<tr><th scope="row">Total</th><td>100%</td><td>' + pct(r.veAll) + ' on average</td>' + num(fmt(r.cases)) + '</tr></tbody>');
   }
-  function afterDirect(r) { return Math.round(r.base * (1 - r.direct)); }
   function mathSteps(r) {
-    var mid = afterDirect(r), all = POP * ATTACK, d = pct(r.direct);
-    return '<ol class="steps">' +
-      '<li><strong>No protection at all:</strong> 20% of ' + fmt(POP) + ' people = ' + fmt(all) + ' cases.</li>' +
-      '<li><strong>Protection from past seasons:</strong> ' + pct(1 - r.base / all) + ' on average, which leaves <strong>' + fmt(r.base) + '</strong> cases if no one was vaccinated.</li>' +
-      '<li><strong>Direct protection from the vaccine:</strong> ' + r.cov + '% vaccinated \u00d7 ' + pct(r.veAll) + ' effective = ' + d + ' fewer cases. That prevents ' + fmt(r.base - mid) + ' and leaves ' + fmt(mid) + '.</li>' +
-      '<li><strong>Reduced spread:</strong> with ' + d + ' fewer contagious people around, everyone\'s chance of catching flu drops by another ' + d + '. That prevents ' + fmt(mid - r.cases) + ' more and leaves <strong>' + fmt(r.cases) + '</strong> cases.</li>' +
-      '<li><strong>Hospitalizations:</strong> 14 in every 1,000 cases = <strong>' + fmt(r.hosp) + '</strong>. With no vaccination it would have been ' + fmt(r.hospBase) + '.</li></ol>';
+    var mid = Math.round(r.base * (1 - r.direct)), all = POP * ATTACK, d = pct(r.direct);
+    return '<h3>How your case count was calculated</h3><ol class="steps">' +
+      '<li><strong>No protection:</strong> 20% of ' + fmt(POP) + ' people = ' + fmt(all) + ' cases.</li>' +
+      '<li><strong>Antibodies from past seasons:</strong> ' + pct(1 - r.base / all) + ' fewer = ' + fmt(r.base) + '.</li>' +
+      '<li><strong>Vaccine:</strong> ' + r.cov + '% vaccinated \u00d7 ' + pct(r.veAll) + ' average effectiveness = ' + d + ' fewer = ' + fmt(mid) + '.</li>' +
+      '<li><strong>Reduced spread:</strong> ' + d + ' fewer contagious people, so another ' + d + ' fewer = <strong>' + fmt(r.cases) + ' cases</strong>.</li></ol>' +
+      '<p>Later seasons are calculated the same way.</p>';
   }
   function riskTable(r) {
     var none = r.base / POP * 1000, un = none * (1 - r.direct), v = un * (1 - r.veAll);
-    return wrap('Chance of getting sick in season ' + r.season, '<caption>One person\'s chance of getting sick in season ' + r.season + '</caption>' + heads(['Person', 'Sick, out of every 1,000 people like them']) + '<tbody>' +
-      '<tr><th scope="row">Anyone, if no one in the county was vaccinated</th>' + num(Math.round(none)) + '</tr>' +
-      '<tr><th scope="row">Unvaccinated person this season</th>' + num(r.cov === 100 ? 'none' : Math.round(un)) + '</tr>' +
-      '<tr><th scope="row">Vaccinated person this season</th>' + num(r.cov ? Math.round(v) : 'no one was vaccinated') + '</tr></tbody>');
+    return wrap('One person\'s chance of getting sick', '<caption>One person\'s chance of getting sick (out of 1,000)</caption>' + heads(['If no one was vaccinated', 'Unvaccinated this season', 'Vaccinated this season']) +
+      '<tbody><tr>' + num(Math.round(none)) + num(Math.round(un)) + num(r.cov ? Math.round(v) : 'no one vaccinated') + '</tr></tbody>');
   }
-  function whyNote(r) {
-    if (!r.cov) return '<p>No one was vaccinated, so no cases were prevented.</p>';
-    return '<p><strong>Why isn\'t the drop in cases the same as vaccine effectiveness?</strong> Effectiveness is how much the vaccine lowers the risk for <em>a person who gets it</em>. Only ' + r.cov + '% of the county got it. ' +
-      'Also, the vaccine was ' + r.ve + '% effective against the main strain, but that strain was ' + pct(r.mainShare) + ' of the flu going around. Across all strains, effectiveness averaged ' + pct(r.veAll) + '.</p>';
-  }
-  function breakdown(r, H) {
-    return '<' + H + '>Every strain that circulated</' + H + '>' + strainTable(r) + '<' + H + '>How your case count was calculated</' + H + '>' + mathSteps(r) + whyNote(r) + riskTable(r);
-  }
-  function logTables(rows, title) {
-    var a = '<caption>' + esc(title) + ', the virus and your vaccine</caption>' + heads(['Season', 'Vaccine', 'Coverage', 'Main strain that circulated', 'Main strain\'s share of flu', 'Letters different from closest vaccine strain', 'Vaccine effectiveness against main strain', 'Average effectiveness against all strains']) + '<tbody>';
-    var b = '<caption>' + esc(title) + ', what happened</caption>' + heads(['Season', 'Cases if no one was vaccinated', 'Flu cases', 'Cases prevented', 'Hospitalizations', 'Hospitalizations prevented', 'Vaccine cost', 'People who missed a day from side effects']) + '<tbody>';
+  function logTable(rows, capt) {
+    var h = '<caption>' + esc(capt) + '</caption>' + heads(['Season', 'Vaccine and coverage', 'Main strain (share of flu)', 'Letters different', 'Vaccine effectiveness', 'Flu cases', 'Cases prevented', 'Hospital stays', 'Vaccine cost', 'Side-effect sick days']) + '<tbody>';
     rows.forEach(function (r) {
-      a += '<tr>' + seasonTh(r) + '<td>' + esc(vaxLabel(r)) + '</td>' + num(r.cov + '%') + '<td>' + esc(r.main) + '<br>' + seqHTML(r.mainSeq) + '</td>' + num(pct(r.mainShare)) + num(r.diff) + num(r.ve + '%') + num(pct(r.veAll)) + '</tr>';
-      b += '<tr>' + seasonTh(r) + num(fmt(r.base)) + num(fmt(r.cases)) + num(fmt(r.prevented)) + num(fmt(r.hosp)) + num(fmt(r.hospPrevented)) + num(money(r.cost)) + num(fmt(r.side)) + '</tr>';
+      h += '<tr><th scope="row">' + r.season + (r.shift ? ' (shift)' : '') + '</th><td>' + esc(vaxLabel(r)) + '; ' + r.cov + '%</td><td>' + esc(r.main) + ' (' + pct(r.mainShare) + ')<br>' + seqHTML(r.mainSeq) + '</td>' +
+        num(r.diff) + num(r.ve + '%') + num(fmt(r.cases)) + num(fmt(r.prevented)) + num(fmt(r.hosp)) + num(money(r.cost)) + num(fmt(r.side)) + '</tr>';
     });
     var t = totals(rows);
-    b += '<tr><th scope="row">Total</th>' + num(fmt(t.base)) + num(fmt(t.cases)) + num(fmt(t.prevented)) + num(fmt(t.hosp)) + num(fmt(t.hospPrevented)) + num(money(t.cost)) + num(fmt(t.side)) + '</tr>';
-    return wrap(title + ', the virus and your vaccine', a + '</tbody>') + wrap(title + ', what happened', b + '</tbody>') +
-      rows.map(function (r) { return '<details><summary>' + esc(title) + ', season ' + r.season + ': all strains and the math</summary>' + breakdown(r, 'h4') + '</details>'; }).join('');
+    return wrap(capt, h + '<tr><th scope="row">Total</th><td></td><td></td><td></td><td></td>' + num(fmt(t.cases)) + num(fmt(t.prevented)) + num(fmt(t.hosp)) + num(money(t.cost)) + num(fmt(t.side)) + '</tr></tbody>');
   }
-  function totals(rows) { var t = {}; ['base', 'cases', 'prevented', 'hosp', 'hospPrevented', 'cost', 'side'].forEach(function (k) { t[k] = sum(rows, k); }); return t; }
+  function totals(rows) { var t = {}; ['cases', 'prevented', 'hosp', 'cost', 'side'].forEach(function (k) { t[k] = sum(rows, k); }); return t; }
   function roundText(label, rows) {
     var t = label + '\n';
     rows.forEach(function (r) {
       t += 'Season ' + r.season + (r.shift ? ' (antigenic shift)' : '') + ': ' + vaxLabel(r) + ', coverage ' + r.cov + '%, main strain ' + r.main + ' ' + r.mainSeq + ' (' + pct(r.mainShare) + ' of flu), ' + plural(r.diff, 'letter') + ' from closest vaccine strain, effectiveness ' + r.ve +
-        '% against main strain and ' + pct(r.veAll) + ' averaged over all strains, cases ' + fmt(r.cases) + ', cases with no vaccination ' + fmt(r.base) + ', prevented ' + fmt(r.prevented) + ', hospitalizations ' + fmt(r.hosp) + ', hospitalizations prevented ' + fmt(r.hospPrevented) + ', vaccine cost ' + money(r.cost) + ', side-effect sick days ' + fmt(r.side) + '\n';
-      t += '  Strains: ' + r.strains.map(function (x) { return x.name + ' ' + x.seq + ' ' + pct(x.share); }).join(', ') + (r.rare.length ? ', ' + plural(r.rare.length, 'rare strain') + ' ' + share(sum(r.rare, 'share')) : '') + '\n';
+        '%, cases ' + fmt(r.cases) + ', prevented ' + fmt(r.prevented) + ', hospitalizations ' + fmt(r.hosp) + ', vaccine cost ' + money(r.cost) + ', side-effect sick days ' + fmt(r.side) + '\n';
     });
     var s = totals(rows);
-    return t + 'Totals: cases ' + fmt(s.cases) + ', prevented ' + fmt(s.prevented) + ', hospitalizations ' + fmt(s.hosp) + ', hospitalizations prevented ' + fmt(s.hospPrevented) + ', vaccine cost ' + money(s.cost) + ', side-effect sick days ' + fmt(s.side) + '\n';
+    return t + 'Totals: cases ' + fmt(s.cases) + ', prevented ' + fmt(s.prevented) + ', hospitalizations ' + fmt(s.hosp) + ', vaccine cost ' + money(s.cost) + ', side-effect sick days ' + fmt(s.side) + '\n';
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -607,7 +577,7 @@
 
   function drawLogs() {
     var h = '';
-    rounds.forEach(function (rows, i) { if (rows.length) h += '<h3>Round ' + (i + 1) + (i ? ': at least 70% vaccinated' : '') + '</h3>' + logTables(rows, 'Round ' + (i + 1)); });
+    rounds.forEach(function (rows, i) { if (rows.length) h += logTable(rows, 'Round ' + (i + 1) + (i ? ': at least 70% vaccinated' : '')); });
     $('logs').innerHTML = h; $('log-sec').hidden = !h;
   }
   function vtype() { var x = document.querySelector('input[name=vtype]:checked'); return x ? +x.value : 0; }
@@ -646,7 +616,7 @@
     if (r === 2) { cov.min = R2MIN * 10; if (+cov.value < R2MIN * 10) cov.value = R2MIN * 10; $('covnote').textContent = 'Round 2: at least 70% of the county gets vaccinated. You can go higher.'; }
     else { cov.min = 0; cov.value = 40; $('covnote').textContent = 'In recent years, fewer than half of Michigan adults got a flu shot. You can change this each season.'; }
     $('covout').textContent = cov.value + '%';
-    $('play').hidden = false; $('mid').hidden = true; $('season-res').hidden = true; $('result').innerHTML = '';
+    $('setup').hidden = true; $('play').hidden = false; $('mid').hidden = true; $('season-res').hidden = true; $('result').innerHTML = '';
     showSeason(); drawLogs();
     $('season-h').setAttribute('tabindex', '-1'); $('season-h').focus();
   }
@@ -668,8 +638,8 @@
     var r = sim.play(picks, +$('cov').value / 10);
     rounds[round - 1].push(r); drawLogs();
     $('res-h').textContent = 'Round ' + round + ', season ' + r.season + ' results';
-    $('result').innerHTML = '<div class="note"><p><strong>' + fmt(r.cases) + ' people got sick and ' + fmt(r.hosp) + ' were hospitalized.</strong> Without any vaccination it would have been ' + fmt(r.base) + ' sick and ' + fmt(r.hospBase) + ' hospitalized. Vaccination prevented ' +
-      fmt(r.prevented) + ' cases (' + pct(r.prevented / r.base) + ').</p><p>The main strain was ' + esc(r.main) + ', ' + pct(r.mainShare) + ' of the flu going around and ' + plural(r.diff, 'letter') + ' different from the closest strain in your vaccine. The vaccine cost ' + money(r.cost) + ', and ' + fmt(r.side) + ' people missed a day from side effects.</p></div>' + breakdown(r, 'h3');
+    $('result').innerHTML = '<div class="note"><p><strong>' + fmt(r.cases) + ' people got sick and ' + fmt(r.hosp) + ' were hospitalized.</strong> ' + (r.cov ? 'Vaccination prevented ' + fmt(r.prevented) + ' cases (' + pct(r.prevented / r.base) + ') and ' + plural(r.hospPrevented, 'hospitalization') + '.' : 'No one was vaccinated, so no cases were prevented.') + '</p></div>' +
+      strainTable(r) + (round === 1 && r.season === 1 ? mathSteps(r) : '') + riskTable(r);
     $('season-res').hidden = false;
     if (sim.season <= SEASONS) { showSeason(); $('res-h').focus(); return; }
     $('play').hidden = true;
@@ -691,7 +661,7 @@
     var h = '';
     p.rounds.forEach(function (toks, i) {
       var s = new Sim(p.seed); toks.forEach(function (t) { s.play(t.picks, t.cov); });
-      h += '<h3>Replay, Round ' + (i + 1) + '</h3>' + logTables(s.rows, 'Replay, Round ' + (i + 1));
+      h += logTable(s.rows, 'Replay, Round ' + (i + 1));
     });
     out.innerHTML = h;
   });
