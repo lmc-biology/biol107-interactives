@@ -531,7 +531,7 @@ function renderInstructor(){
   app.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h1>Instructor tools</h1><button class="btn sec" id="backBtn">Back to the lab</button></div>
   <p class="sub">For faculty. Students don't need this page.</p></div>
   <div class="panel"><h2>1. Set up in Canvas</h2><ol>
-   <li>Students use the lab at <code>lmc-biology.github.io/biol107-interactives/leaf-litter-lab.html</code> (linked from the Stage 1 quiz). Instructor tools appear only when you add <code>?instructor</code> to the end of that address, so students do not see the answer key button. Canvas Files blocks this page's scripts, so keep it hosted on GitHub Pages.</li>
+   <li>Students use the lab at <code>lmc-biology.github.io/biol107-interactives/leaf-litter-lab.html</code> (linked from the Stage 1 quiz). These tools appear only when you add <code>?instructor</code> to the end of that address. The answer key and specimen gallery are in the separate faculty copy. Canvas Files blocks this page's scripts, so keep it hosted on GitHub Pages.</li>
    <li>Assign each student a <b>kit number from 1 to 12</b>. Kits 1–6 sort Site A (control bag, then warmed bag); kits 7–12 sort Site B. Split the class evenly between 1–6 and 7–12 so both sites get data. In classes over 12, reuse kits; duplicate kits sort identical bags, so spread them evenly.</li>
    <li>Optional: change the search time by editing <code>searchMinutes</code> near the top of the file (default ${CONFIG.searchMinutes} minutes per tray).</li>
    <li>Each student compares control vs. warmed at one site; the site-by-warming comparison comes from the pooled class data (section 3). Habitat data for each tray appear on screen.</li></ol></div>
@@ -540,21 +540,9 @@ function renderInstructor(){
    <p>To pool data after Stage 1 closes: Classic Quizzes → <i>Quiz Statistics → Student Analysis</i> (CSV). New Quizzes → <i>Reports → Student Analysis</i>. Open the CSV, copy everything, and paste it below. The tool finds the codes automatically and ignores everything else.</p></div>
   <div class="panel"><h2>3. Pool class data</h2>
    <label for="poolIn" class="lbl">Paste the CSV contents or a list of codes</label><textarea id="poolIn" style="width:100%;min-height:110px;font:13px ui-monospace,monospace"></textarea>
-   <div class="row" style="margin-top:6px"><button class="btn" id="poolBtn">Analyze</button><button class="btn sec" id="demoBtn">Try sample data</button></div><div id="poolOut" style="margin-top:12px"></div></div>
-  <div class="panel"><h2>4. Answer key (all bags)</h2><button class="btn sec" id="keyBtn">Show answer key</button><div id="keyOut"></div></div>
-  <div class="panel"><h2>5. Specimen gallery</h2><p style="font-size:14px">Every organism type in the pools, with names. Useful for building a review activity.</p><button class="btn sec" id="galBtn">Show gallery</button><div id="galOut"></div></div>`;
+   <div class="row" style="margin-top:6px"><button class="btn" id="poolBtn">Analyze</button></div><div id="poolOut" style="margin-top:12px"></div></div>`;
   document.getElementById('backBtn').onclick=()=>{view='student';render();window.scrollTo(0,0);};
-  document.getElementById('poolBtn').onclick=()=>pool(document.getElementById('poolIn').value);
-  document.getElementById('demoBtn').onclick=()=>{const codes=[];for(let k=1;k<=24;k++)codes.push(simCode(((k-1)%12)+1,k));document.getElementById('poolIn').value=codes.join('\n');pool(codes.join('\n'));};
-  document.getElementById('keyBtn').onclick=()=>{const rows=[];for(const s of['A','B','AW','BW'])for(let n=1;n<=6;n++){const b=getBag(s+n),k=new Set(b.inds.map(d=>SPEC[d.sp].key));rows.push({id:s+n,t:s,sp:k.size,ind:b.inds.length});}
-    const lab={A:'Site A',B:'Site B',AW:'Site A warmed',BW:'Site B warmed'};
-    const mean=(t,f)=>{const r=rows.filter(x=>x.t===t);return (r.reduce((a,x)=>a+x[f],0)/r.length).toFixed(1);};
-    document.getElementById('keyOut').innerHTML=`<table class="data" style="margin-top:8px"><tr><th>Treatment</th>${[1,2,3,4,5,6].map(n=>`<th>Bag ${n}<br><span style="font-weight:400">species / individuals</span></th>`).join('')}<th>Mean</th></tr>
-     ${['A','B','AW','BW'].map(t=>`<tr><th>${lab[t]}</th>${rows.filter(x=>x.t===t).map(x=>`<td>${x.sp} / ${x.ind}</td>`).join('')}<td><b>${mean(t,'sp')} / ${mean(t,'ind')}</b></td></tr>`).join('')}</table>
-     <p style="font-size:13px;color:var(--mut)">True species richness counts life stages of one species once. Student morphotype counts will differ: students miss organisms during the timed search, and they split and lump.</p>`;};
-  document.getElementById('galBtn').onclick=()=>{document.getElementById('galOut').innerHTML=`<div class="gal" style="margin-top:8px">${SPECIES.flatMap(sp=>{const vs=[{sp:sp.id,s:1,cj:0,ph:1,v:'',st:sp.stage||'',id:'g-'+sp.id}];if(sp.variant)vs.push({...vs[0],v:sp.variant.name,id:'g-'+sp.id+'v'});return vs;}).map(d=>`<figure>${cardSVG(d,200,150)}<figcaption><b>${esc(SPEC[d.sp].name)}</b>${d.v?' ('+d.v+')':''}<br>${esc(GROUPS[SPEC[d.sp].grp])} · ~${SPEC[d.sp].len} mm · Site A ${SPEC[d.sp].ab.A}, Site B ${SPEC[d.sp].ab.B} per bag</figcaption></figure>`).join('')}</div>`;};}
-function simCode(k,seed){const r=rngFor('sim'+seed),bs=bagsForKit(k);const res=bs.map(id=>{const b=getBag(id),got=b.inds.filter(()=>r()<(seed%7===0?.4:.75));const ks=new Set(got.map(d=>SPEC[d.sp].key));return{m:Math.max(0,ks.size+Math.round((r()-.4)*3)),i:got.length};});
-  const body=`LB2-K${p2(k)}-${getBag(bs[0]).site}-C${p2(res[0].m)}.${p3(res[0].i)}.${p2(Math.round(res[0].i/getBag(bs[0]).inds.length*100))}-W${p2(res[1].m)}.${p3(res[1].i)}.${p2(Math.round(res[1].i/getBag(bs[1]).inds.length*100))}`;return body+'-'+checksum(body);}
+  document.getElementById('poolBtn').onclick=()=>pool(document.getElementById('poolIn').value);}
 function pool(txt){const re=/LB2-K(\d{2})-([AB])-C(\d{2})\.(\d{3})\.(\d{2})-W(\d{2})\.(\d{3})\.(\d{2})-([0-9A-Z]{2})/g;let m,seen=new Set(),bad=0;const low=[];const T={A:[],AW:[],B:[],BW:[]},D={A:[],B:[]};
   while((m=re.exec(txt))){const code=m[0];if(seen.has(code))continue;seen.add(code);const body=code.slice(0,-3);if(checksum(body)!==m[9]){bad++;continue;}
     const c={m:+m[3],i:+m[4]},w={m:+m[6],i:+m[7]};if(+m[5]<50||+m[8]<50)low.push(`Kit ${+m[1]} (control ${+m[5]}%, warmed ${+m[8]}%)`);T[m[2]].push(c);T[m[2]+'W'].push(w);D[m[2]].push({m:w.m-c.m,i:w.i-c.i});}
