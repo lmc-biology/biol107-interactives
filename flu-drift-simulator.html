@@ -530,15 +530,16 @@
   function num(x) { return '<td class="num">' + x + '</td>'; }
   function seasonTh(r) { return '<th scope="row">' + r.season + (r.shift ? ' (shift)' : '') + '</th>'; }
 
+  function casesCell(cases, base) { return num(fmt(cases) + '<br><span class="small">(' + fmt(base - cases) + ' prevented)</span>'); }
   function strainTable(r) {
     var top = r.strains.slice(0, 3), left = 1 - sum(top, 'share');
     var h = '<caption>Most common strains this season</caption>' + heads(['Strain', 'Share of flu', 'Vaccine effectiveness', 'Cases']) + '<tbody>';
     top.forEach(function (x) {
       h += '<tr><th scope="row">' + esc(x.name) + '<br>' + seqHTML(x.seq) + '</th><td class="sharecell">' + share(x.share) + bar(x.share) + '</td><td>' + pct(x.ve) + '<br><span class="small">' +
-        (x.dv ? plural(x.dv, 'letter') + ' from your vaccine' : 'in your vaccine') + '</span></td>' + num(fmt(x.cases)) + '</tr>';
+        (x.dv ? plural(x.dv, 'letter') + ' from your vaccine' : 'in your vaccine') + '</span></td>' + casesCell(x.cases, x.base) + '</tr>';
     });
-    if (left > 0.0001) h += '<tr><th scope="row">All other strains</th><td class="sharecell">' + share(left) + bar(left) + '</td><td>varies</td>' + num(fmt(r.cases - sum(top, 'cases'))) + '</tr>';
-    return wrap('Most common strains this season', h + '<tr><th scope="row">Total</th><td>100%</td><td>' + pct(r.veAll) + ' on average</td>' + num(fmt(r.cases)) + '</tr></tbody>');
+    if (left > 0.0001) h += '<tr><th scope="row">All other strains</th><td class="sharecell">' + share(left) + bar(left) + '</td><td>varies</td>' + casesCell(r.cases - sum(top, 'cases'), r.base - sum(top, 'base')) + '</tr>';
+    return wrap('Most common strains this season', h + '<tr><th scope="row">Total</th><td>100%</td><td>' + pct(r.veAll) + ' on average</td>' + casesCell(r.cases, r.base) + '</tr></tbody>');
   }
   function mathSteps(r) {
     var mid = Math.round(r.base * (1 - r.direct)), all = POP * ATTACK, d = pct(r.direct);
