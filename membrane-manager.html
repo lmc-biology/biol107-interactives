@@ -125,7 +125,6 @@
         <svg id="dia" viewBox="0 0 800 320" role="img" aria-labelledby="diacap"></svg>
         <div class="simbar" id="simbar" hidden>
           <span class="clock" id="clock">Time: 0 s</span>
-          <button id="skip" type="button" class="secondary">Skip to the end</button>
         </div>
         <figcaption id="diacap"></figcaption>
       </figure>
@@ -466,7 +465,7 @@
   var DPR = Math.min(2, window.devicePixelRatio || 1), cv = $('sim'), cx = cv.getContext('2d');
   cv.width = W * DPR; cv.height = H * DPR; cx.scale(DPR, DPR);
   var SPEED = 3, PLAY = null;
-  var DASH = [[], [8, 5], [3, 4], [12, 4, 3, 4], [2, 2]], LINE = ['#0b5394', '#8a3c00', '#5b1f86', '#1d5e2a', '#555555'];
+  var DASH = [[], [8, 5], [3, 4], [12, 4, 3, 4], [2, 2], [6, 3, 1, 3]], LINE = ['#0b5394', '#8a3c00', '#5b1f86', '#1d5e2a', '#555555', '#a0006e'];
 
   function drawMembraneCanvas(prot, split, labels) {
     cx.fillStyle = '#f1f6fb'; cx.fillRect(0, 0, W, MT);
@@ -610,13 +609,15 @@
       var ei = ser.length, ely = gy + gh + 54 + Math.floor(ei / 2) * 20, elx = gx + (ei % 2) * 200;
       s += '<line x1="' + elx + '" x2="' + (elx + 30) + '" y1="' + ely + '" y2="' + ely + '" stroke="#1d5e2a" stroke-width="2" stroke-dasharray="2 4"/><text x="' + (elx + 38) + '" y="' + (ely + 5) + '" font-size="14" font-weight="700" font-family="Arial" fill="#1d5e2a">' + esc(run.evenLabel || 'evened out') + '</text>';
     }
+    var rows = Math.ceil((ser.length + (run.even ? 1 : 0)) / 2), vh = Math.max(300, gy + gh + 54 + (rows - 1) * 20 + 12);
+    $('graph').setAttribute('viewBox', '0 0 460 ' + vh);
     $('graph').innerHTML = s;
   }
-  function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } $('skip').hidden = true; if (!keep) $('simbar').hidden = true; }
+  function stopPlay(keep) { if (PLAY) { cancelAnimationFrame(PLAY.raf); PLAY = null; } if (!keep) $('simbar').hidden = true; }
   function playRun(run, track, onDone) {
     stopPlay();
     var p = { run: run, t0: null, raf: 0, lastMark: -1 };
-    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false; $('skip').hidden = false; $('graphhint').hidden = true;
+    PLAY = p; $('datasec').hidden = false; $('simbar').hidden = false; $('graphhint').hidden = true;
     var realDur = run.kind === 'osmo' ? 12 : run.dur / SPEED;
     function show(t) {
       drawRunFrame(run, t);
@@ -641,7 +642,6 @@
     }
     show(0); p.raf = requestAnimationFrame(tick);
   }
-  $('skip').addEventListener('click', function () { if (PLAY && PLAY.finish) PLAY.finish(); });
   function showCanvas(on) { $('sim').hidden = !on; $('dia').style.display = on ? 'none' : ''; $('graphpane').hidden = !on; $('benchgrid').className = 'bench-grid' + (on ? ' two' : ''); }
   function benchIntoView() { var b = $('bench'), blk = b.offsetHeight > window.innerHeight * 0.85 ? 'start' : 'center'; try { b.scrollIntoView({ block: blk, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { b.scrollIntoView(); } }
   function osmoRun(s, aq) {
@@ -700,8 +700,8 @@
     },
     cfg: function (seed) { return { seed: seed, dur: 60, proteins: [], particles: [{ s: 'O2', side: 'out', n: 30 }, { s: 'CO2', side: 'in', n: 30 }, { s: 'St', side: 'out', n: 30 }, { s: 'G', side: 'out', n: 30 }, { s: 'Na', side: 'out', n: 30 }, { s: 'Pr', side: 'out', n: 4 }] }; },
     even: 15, evenLabel: 'evened out (15 of 30)',
-    track: [{ k: 'O2|in', label: 'O₂ inside', max: 30 }, { k: 'CO2|in', label: 'CO₂ inside', max: 30 }, { k: 'St|in', label: 'St inside', max: 30 }, { k: 'G|in', label: 'G inside', max: 30 }, { k: 'Na|in', label: 'Na⁺ inside', max: 30 }],
-    runIntro: 'Every small molecule starts with <strong>30</strong>: oxygen, steroid, glucose, and sodium start outside, and carbon dioxide starts inside. Press <strong>Run</strong> and watch which ones end up about half and half (15 on each side) and which never move.',
+    track: [{ k: 'O2|in', label: 'O₂ inside', max: 30 }, { k: 'CO2|in', label: 'CO₂ inside', max: 30 }, { k: 'St|in', label: 'St inside', max: 30 }, { k: 'G|in', label: 'G inside', max: 30 }, { k: 'Na|in', label: 'Na⁺ inside', max: 30 }, { k: 'Pr|in', label: 'Pro inside', max: 30 }],
+    runIntro: 'Every small molecule starts with <strong>30</strong>: oxygen, steroid, glucose, and sodium start outside, and carbon dioxide starts inside. The <strong>4</strong> big proteins (Pro) start outside too. Press <strong>Run</strong> and watch which ones end up about half and half (15 on each side) and which never move.',
     preview: function () { previewLive(this.cfg(1), 'Outside: 30 oxygen (O₂), 30 steroid hormone (St), 30 glucose (G), 30 sodium ions (Na⁺), 4 proteins (Pro). Inside: 30 carbon dioxide (CO₂). No proteins in the membrane.'); },
     validate: function () { if (pick('l1-out') === null || pick('l1-in') === null) return 'Choose a direction for both layers.'; },
     broken: function () { var o = pick('l1-out'), i = pick('l1-in'); return (o === '1' && i === '1') ? 'both' : o === '1' ? 'out' : i === '1' ? 'in' : null; },
@@ -745,39 +745,39 @@
     takeaway: 'The steeper the concentration gradient, the faster diffusion goes. As the sides even out it slows, and at <strong>dynamic equilibrium</strong> molecules still cross both ways, with no net change. Diffusion never makes one side end up higher than the other.'
   });
 
-  // Level 3: facilitated diffusion (live)
+  // Level 3: facilitated diffusion (live, glucose only)
   L.push({
     live: true,
     title: 'Feed the cell',
-    mission: '<p>This cell needs glucose (G) for energy. There are <strong>100</strong> glucose outside and none inside, and the bilayer blocks glucose. The cell also has more Na⁺ outside than inside, and more K⁺ inside than outside, and it has no pumps yet to fix those if they change.</p><p><strong>Mission:</strong> get at least <strong>25 glucose inside</strong> in 60 seconds without letting the ion balance slip. You have <strong>10 build points</strong>.</p>',
+    mission: '<p>This cell needs glucose (G) for energy. There are <strong>100</strong> glucose outside and none inside, and the bilayer blocks glucose. Glucose can only get in through a protein in the membrane.</p><p><strong>Mission:</strong> get at least <strong>25 glucose inside</strong> in 60 seconds. You have <strong>10 build points</strong>. Spend as few as you can.</p>',
     predict: [
-      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP', seen: function (run) { return run.counts[run.dur]['G|in'] ? '<strong>Glucose moved in</strong> through the transporters, from more to less, with no ATP in the cell.' : '<strong>No glucose moved:</strong> with no transporters, the bilayer blocked it.'; } },
+      { q: 'Glucose moves through a glucose transporter because…', opts: ['there is more glucose outside, so more moves in than out (diffusion)', 'the cell spends ATP to pull it in', 'transporters let in any molecule that is small enough'], ans: 0, why: 'this is facilitated diffusion: the protein gives glucose a path, but glucose still moves from high to low concentration, with no ATP', seen: function (run) { return run.counts[run.dur]['G|in'] ? '<strong>Glucose moved in</strong> through the transporters, from more to less, with no ATP in the cell.' : '<strong>No glucose moved:</strong> with no glucose transporters, the bilayer blocked it.'; } },
+      { q: 'Will aquaporins (water channels) let glucose into the cell?', opts: ['No', 'Yes'], ans: 0, why: 'transport proteins are specific; an aquaporin\'s shape fits water, not glucose', seen: function (run) { var a = run.prot.filter(function (p) { return p.t === 'A'; }).length, g = run.prot.filter(function (p) { return p.t === 'G'; }).length; return a ? (g ? '<strong>No glucose went through the aquaporins.</strong> It all came through the glucose transporters.' : '<strong>No glucose got in</strong>, even with ' + a + ' aquaporin' + (a > 1 ? 's' : '') + ' in the membrane.') : 'You didn\'t add aquaporins this run. They only carry water, so they would not have helped.'; } },
+      { q: 'Adding more glucose transporters will…', opts: ['make glucose move in faster', 'make glucose end up higher inside than outside', 'make the cell spend ATP'], ans: 0, why: 'more doorways means more glucose crosses each second, but it still only moves downhill and needs no ATP', seen: function (run) { var g = run.prot.filter(function (p) { return p.t === 'G'; }).length; return g ? 'With <strong>' + g + ' transporter' + (g > 1 ? 's' : '') + '</strong>, ' + run.counts[10]['G|in'] + ' glucose got in during the first 10 seconds. Run again with a different number to compare.' : 'No transporters, so no glucose moved. Add some and compare.'; } },
       { q: 'With plenty of glucose transporters, glucose inside will rise until…', opts: ['inside and outside are about equal (about 50 each)', 'all 100 are inside'], ans: 0, why: 'diffusion evens things out; it can\'t push glucose above the outside level', seen: function (run) { var c = run.counts[run.dur]; return c['G|in'] >= 40 ? '<strong>Glucose evened out</strong>, close to half inside and half outside.' : '<strong>Glucose was still moving in</strong>, heading toward half and half. It never got above the outside amount.'; } }
     ],
     build: function () {
       return slider('l3-g', 'Glucose transporters (2 points each)', 0, 5, 1, 0) + slider('l3-a', 'Aquaporins, water channels (1 point each)', 0, 5, 1, 0) +
-        slider('l3-na', 'Sodium (Na⁺) channels (1 point each)', 0, 5, 1, 0) + slider('l3-k', 'Potassium (K⁺) channels (1 point each)', 0, 5, 1, 0);
+        '<p>Tip: run it with 1 transporter, then with 5, and compare how fast the glucose line climbs.</p>';
     },
-    cost: function () { return 2 * num('l3-g') + num('l3-a') + num('l3-na') + num('l3-k'); },
+    cost: function () { return 2 * num('l3-g') + num('l3-a'); },
     budget: function () { var c = this.cost(); return 'Build points used: ' + c + ' of 10' + (c > 10 ? ' (over budget)' : ''); },
-    prot: function () { return protList([['G', num('l3-g')], ['NaL', num('l3-na')], ['A', num('l3-a')], ['KL', num('l3-k')]]); },
-    cfg: function (seed) { return { seed: seed, dur: 60, proteins: this.prot(), particles: [{ s: 'G', side: 'out', n: 100 }, { s: 'Na', side: 'out', n: 50 }, { s: 'Na', side: 'in', n: 8 }, { s: 'K', side: 'out', n: 8 }, { s: 'K', side: 'in', n: 50 }] }; },
+    prot: function () { return protList([['G', num('l3-g')], ['A', num('l3-a')]]); },
+    cfg: function (seed) { return { seed: seed, dur: 60, proteins: this.prot(), particles: [{ s: 'G', side: 'out', n: 100 }] }; },
     even: 50, evenLabel: 'evened out (50 of 100)',
-    track: [{ k: 'G|in', label: 'Glucose inside', max: 100 }, { k: 'Na|in', label: 'Na⁺ inside', max: 100 }, { k: 'K|in', label: 'K⁺ inside', max: 100 }],
-    preview: function () { previewLive(this.cfg(3), 'Outside: 100 glucose (G), 50 sodium ions, 8 potassium ions. Inside: 8 sodium ions, 50 potassium ions. ' + protText(this.prot())); },
+    track: [{ k: 'G|in', label: 'Glucose inside', max: 100 }],
+    preview: function () { previewLive(this.cfg(3), 'Outside: 100 glucose (G). Inside: none. ' + protText(this.prot())); },
     validate: function () { var c = this.cost(); if (c > 10) return 'That build costs ' + c + ' points. You have 10.'; },
     test: function (run) {
-      var c = run.counts[60], g = num('l3-g'), a = num('l3-a'), na = num('l3-na'), k = num('l3-k'), msg = [];
+      var c = run.counts[60], g = num('l3-g'), a = num('l3-a'), msg = [];
       msg.push(g ? 'Glucose moved in through ' + g + ' transporter' + (g > 1 ? 's' : '') + ', from high (outside) to low (inside): ' + c['G|in'] + ' glucose inside after 60 seconds' + (c['G|in'] >= 25 ? '.' : ', short of the 25 you need.') : 'With no glucose transporters, glucose stayed outside. The bilayer blocks it.');
-      if (na) msg.push('Sodium channels let Na⁺ flood in, down its gradient: inside Na⁺ rose from 8 to ' + c['Na|in'] + '. With no pumps to push it back out, the cell lost its ion balance.');
-      if (k) msg.push('Potassium channels let K⁺ leak out, down its gradient: inside K⁺ fell from 50 to ' + c['K|in'] + '. With no pumps to bring it back, the cell lost its ion balance.');
-      if (a) msg.push('Aquaporins let water through, but water was already balanced, so nothing changed. Those points were wasted.');
-      return { pass: c['G|in'] >= 25 && !na && !k, msg: msg };
+      if (a) msg.push('Aquaporins only carry water, so no glucose went through them. Those points were wasted.');
+      return { pass: c['G|in'] >= 25, msg: msg };
     },
     efficient: function () { return num('l3-g') <= 2 && num('l3-a') === 0; },
     effText: 'a small build: 1 or 2 glucose transporters and nothing else',
     fin: function () { return num('l3-g') * 6 + num('l3-a'); },
-    takeaway: '<strong>Facilitated diffusion</strong>: transport proteins are specific (a glucose transporter only carries glucose), and they only move things downhill, from high to low concentration, with no ATP. More transporters make it faster, but glucose inside never climbs above the outside level.'
+    takeaway: '<strong>Facilitated diffusion</strong>: transport proteins are specific (a glucose transporter only carries glucose, and an aquaporin only carries water), and they only move things downhill, from high to low concentration, with no ATP. More transporters make it faster, but glucose inside never climbs above the outside level.'
   });
 
   // Level 4: osmosis (live, modeled)
